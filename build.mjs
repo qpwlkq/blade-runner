@@ -1,0 +1,38 @@
+import fs from 'node:fs'
+import {generateSite} from './library.mjs'
+import {build} from 'esbuild'
+
+const plates=process.argv.includes('--plates')
+const txt=file=>fs.readFileSync(file,'utf8')
+const names=['arrow-up-right','arrow-narrow-left','arrow-narrow-right','rotate-clockwise-2','volume-off','volume','player-play','player-pause','letter-case','refresh','telescope','route','player-stop','paw','eye','book-2','download','hand-move','pencil','check','bookmark','sun','moon','device-laptop','plant-2','butterfly','mail','arrows-shuffle','feather','photo','movie','arrows-maximize','link','copy','x','chevron-left','chevron-right','layout-grid','flask-2']
+const icons=Object.fromEntries(names.map(k=>[
+  k,txt('node_modules/@tabler/icons/icons/outline/'+k+'.svg')
+    .replace('stroke-width="2"','stroke-width="1.55"').replace('<svg','<svg aria-hidden="true"')
+]))
+const stills=Object.fromEntries([...['home','roof','cat'].flatMap(id=>[id,id+'m']),'moon','memory','note','butterfly','print','tide','seed'].map(k=>[
+  k,'data:image/webp;base64,'+fs.readFileSync('media/'+k+'.webp').toString('base64')
+]))
+const built=await build({
+  entryPoints:['src/site.js'],loader:{'.webp':'dataurl'},bundle:true,write:false,minify:true,
+  target:'es2020',format:'iife',outdir:'dist',
+  define:{FLAT_PLATE:String(plates),DAY_DRAWS:JSON.stringify(fs.readFileSync('media/days.bin').toString('base64')),ART_ICONS:JSON.stringify(icons),STILLS:JSON.stringify(stills)}
+})
+const js=built.outputFiles.find(f=>f.path.endsWith('.js')).text
+const css=built.outputFiles.find(f=>f.path.endsWith('.css'))?.text||''
+const license=['three','@tabler/icons'].map(pkg=>pkg+'\n'+txt('node_modules/'+pkg+'/LICENSE')).join('\n\n')
+const page=txt('src/site.html')
+  .replaceAll('SITE_TITLE','亮着的窗').replaceAll('THEME','night').replaceAll('SITE_COLOR','#050506')
+  .replace('/*css*/',()=>css+'\n'+txt('src/site.css')+'\n'+txt('src/house.css')+'\n'+['collection','rooms','exhibits','book','card','cinema','movie','software','prose','laboratory'].map(k=>txt('src/'+k+'.css')).join('\n'))
+  .replace('/*js*/',()=>js.replaceAll('</script','<\\/script'))
+  +'\n<!--\n'+license+'\n-->'
+fs.mkdirSync('public',{recursive:true})
+const filename=plates?'tests/plates.html':'public/index.html'
+if(!plates)console.log('已生成',generateSite(),'份 Markdown 内容')
+fs.writeFileSync(filename,page)
+console.log(filename,Buffer.byteLength(page))
+
+if(!plates){
+ await import('./build-lab.mjs')
+ const {generateLabs}=await import('./experiments.mjs')
+ console.log('生成实验室，含',generateLabs(),'项自建实验。')
+}

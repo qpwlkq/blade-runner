@@ -1,0 +1,108 @@
+/* The wind tunnel stays in the building. Only its experiment list scrolls. */
+[data-main=lab]{--gutter:var(--pad);--accent:var(--tone);--line:var(--rule);--white:var(--fg);--black:var(--bg)}
+[data-page=lab] #page{width:min(43vw,76dvh,760px)}
+.lab-heading{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:clamp(6px,1.65dvh,21px);margin-bottom:clamp(14px,3.5dvh,40px)}
+.lab-heading .room-index{grid-column:1/-1;margin:0}
+.lab-heading #show-directory{color:var(--dim);font-size:clamp(14px,1.08vw,19px);gap:.63em}
+.lab-heading #show-directory .icon{color:inherit;width:1.24em;height:1.24em}
+.lab-heading #show-directory:hover{color:var(--tone)}
+.lab-links a{position:relative;display:flex;align-items:center;gap:clamp(14px,1.45vw,30px);outline-offset:-2px}
+.lab-links .negative-space{outline:none;max-height:none}
+.lab-links .negative-space::after{content:"";position:absolute;inset:0;border:1px solid #f8edde26;transition:border-color .35s}
+.lab-links img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .65s,filter .35s}
+.lab-links .film-time{font:400 clamp(10px,.84vw,14px)/1.4 var(--sans);padding:.16em .46em}
+.lab-caption{min-width:0;flex:1;display:flex;align-items:center;justify-content:space-between;gap:1em;font:500 clamp(17px,1.43vw,27px)/1.36 var(--serif);letter-spacing:.04em}
+.lab-caption span,.lab-caption small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lab-caption small{flex-shrink:4;color:var(--dim);font:400 clamp(12px,.99vw,17px)/1.5 var(--sans);letter-spacing:.01em}
+.lab-links .icon{width:1.08em;height:1.08em;color:var(--tone);transition:transform .3s}
+.lab-links a:is(:hover,:focus-visible){color:var(--tone)}
+.lab-links a:is(:hover,:focus-visible) .icon{transform:translate(.13em,-.13em)}
+.lab-links a:is(:hover,:focus-visible) .negative-space::after{border-color:#ff9236b3}
+.lab-links a:is(:hover,:focus-visible) img{transform:scale(1.045);filter:brightness(1.12)}
+.lab-links .lab-feature{
+ isolation:isolate;align-items:flex-end;height:clamp(144px,22.6dvh,270px);
+ margin-bottom:clamp(8px,1.7dvh,24px);padding:0 5% clamp(14px,2.7dvh,33px)
+}
+.lab-feature .negative-space{position:absolute;inset:0;aspect-ratio:auto;z-index:-1}
+.lab-feature img{object-position:50% 38%}
+.lab-feature .negative-space::after{background:linear-gradient(10deg,#03060af5 0%,#04070d91 39%,transparent 85%)}
+.lab-feature .lab-caption{display:block;font-size:clamp(26px,2.3vw,46px);text-shadow:0 1px 14px #000}
+.lab-feature small{color:var(--fg);margin-top:.32em;font-size:clamp(13px,1.03vw,19px);letter-spacing:.035em}
+.lab-feature .icon{font-size:clamp(19px,1.8vw,32px);margin-bottom:.5em}
+.lab-row{padding-right:.2em;min-height:clamp(61px,9.41dvh,116px);border-bottom:1px solid var(--rule)}
+.lab-row .negative-space{flex:none;width:min(17%,11.5dvh);aspect-ratio:1.82}
+@media(max-width:1150px) and (orientation:landscape),(max-aspect-ratio:1/1) and (min-width:901px){
+ .lab-row .lab-caption{display:block}
+}
+@media(max-width:900px) and (orientation:portrait){
+ [data-page=lab] #page{width:100%;padding-bottom:0}
+ .lab-heading{row-gap:.6dvh;margin-bottom:2dvh}
+ .lab-links .lab-feature{height:13.7dvh;margin-bottom:.65dvh;padding-bottom:1.55dvh}
+ .lab-feature .lab-caption{font-size:clamp(22px,5.6vw,34px)}
+ .lab-feature small{margin-top:.14em}
+ .lab-links .lab-row{min-height:6.83dvh;gap:3vw}
+ .lab-row .negative-space{width:min(18%,10dvh)}
+ .lab-row .lab-caption{gap:.35em;font-size:clamp(16px,3.8vw,24px)}
+ .lab-row small{font-size:clamp(11px,2.87vw,16px)}
+ .lab-row .icon{width:.84em;height:.84em}
+}
+@media(max-height:700px) and (orientation:portrait),(max-height:610px) and (orientation:landscape){
+ .lab-heading{row-gap:2px;margin-bottom:1.25dvh}
+ .lab-heading #show-directory{min-height:33px;font-size:13px}
+ .lab-heading h1{font-size:clamp(25px,4.8dvh,34px)}
+ .lab-caption small{display:none}
+ .lab-feature .icon{margin:0}
+ .lab-row .negative-space{position:static;overflow:visible;width:min(17%,10dvh)}
+ .lab-row .negative-space::after{display:none}
+ .lab-row:has(.film-time) .lab-caption{padding-right:2em}
+ .lab-row .film-time{top:50%;bottom:auto;right:2.55em;transform:translateY(-50%);font-size:11px;color:var(--dim);padding:0}
+}
+@media(max-height:610px) and (orientation:landscape){
+ body[data-page=lab].detail #page{padding:0 0 0 var(--pad);width:47vw}
+ .lab-heading .room-index{display:none}
+ .lab-heading{margin:0 0 1dvh}
+ .lab-heading h1{font-size:clamp(23px,6dvh,35px)}
+ .lab-links .lab-feature{height:19dvh;margin-bottom:1dvh;padding-bottom:2dvh}
+ .lab-feature .lab-caption{font-size:21px}
+ .lab-row{min-height:11.2dvh}
+ .lab-row .negative-space{width:15%}
+ .lab-row .lab-caption{font-size:16px}
+}
+
+/* Keep the site's header and sound control in place inside an experiment. */
+[data-page=experiment]{--head:var(--header);--foot:clamp(60px,8.7vh,86px)}
+[data-page=experiment] #page{
+  inset:calc(var(--header) + env(safe-area-inset-top)) 0 0;
+  width:100%;max-width:none;transform:none;pointer-events:auto;
+  display:grid;grid-template-rows:minmax(0,1fr) auto
+}
+#lab-stage{overflow:auto;overscroll-behavior:contain;outline:none}
+.lab-pane{position:relative;isolation:isolate}
+.lab-pane.mode-bench,.lab-pane.mode-link{min-height:100%;height:100%}
+.lab-rail{
+  display:flex;align-items:center;gap:clamp(24px,3.1vw,60px);
+  height:calc(var(--foot) + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);
+  margin:0 var(--pad);border-top:1px solid var(--rule);
+  font-size:clamp(13px,1vw,18px);color:var(--dim)
+}
+.lab-return{flex:none}
+.lab-rail a:hover,.lab-rail #show-directory:hover{color:var(--tone)}
+.lab-rail #show-directory,.lab-return{font-size:clamp(14px,1.05vw,19px)}
+.lab-rail #show-directory .icon{color:inherit}
+.lab-now{margin-left:auto}
+.lab-browse{gap:1em}
+@media (max-width:920px){
+  .lab-pane.mode-bench{height:auto}
+}
+@media (max-width:760px){
+  [data-page=experiment]{--foot:60px}
+  .lab-rail{gap:5vw}
+  .lab-now{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .lab-browse{margin-left:auto;gap:.4em}
+  .lab-pane{min-height:100%}
+  .lab-rail #show-directory,.lab-return{gap:.5em;font-size:clamp(13px,3.52vw,16px)}
+}
+@media (max-height:650px) and (orientation:landscape){
+  [data-page=experiment]{--foot:50px}
+  .lab-pane.mode-bench{height:auto;min-height:100%}
+}

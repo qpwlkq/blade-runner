@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>新增作品 · 亮着的窗</title><link rel="icon" href="data:,">
+<style>
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+:root{color-scheme:dark;--bg:#08080a;--cream:#faf6ee;--mist:#b7b4b2;--line:#ffffff35;--orange:#ff904e;--mono:"SFMono-Regular",Consolas,monospace;--serif:"Songti SC",STSong,"Noto Serif CJK SC",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.62 "Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;color:var(--cream)}
+[hidden]{display:none!important}
+::selection{background:#ffb887;color:#17120e}
+button,a,input,textarea{color:inherit;font:inherit;background:none;border:none;text-decoration:none;padding:0}
+button,a,input[type=range]{cursor:pointer;transition:color .25s}
+a:hover,button:hover{color:var(--orange)}
+button:disabled{cursor:default}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:1px solid var(--orange);outline-offset:5px}
+header,main{width:min(89.7vw,1540px);margin:auto}
+header,header a,.top,.field,.actions,.tools,.action{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{height:clamp(76px,11vh,132px);border-bottom:1px solid #ffffff19}
+header a{justify-content:start;gap:.6em;font-size:14px;letter-spacing:.04em}
+svg{width:1.35em;height:1.35em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.brand{font-size:clamp(19px,1.65vw,28px);letter-spacing:-.04em;font-weight:550;color:var(--cream)}
+.brand svg{width:1.85em;height:1.2em;color:var(--orange);stroke-width:2.8}
+.top{margin:clamp(35px,7vh,98px) 0 clamp(25px,4.2vh,60px);align-items:baseline}
+h1{font:500 clamp(38px,4.2vw,82px)/1.1 var(--serif);letter-spacing:.04em;margin:0}
+.top span{font:13px/1.4 var(--mono);letter-spacing:.08em;color:var(--mist)}
+.top span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:10px;background:var(--orange);vertical-align:middle}
+main{padding-bottom:60px}
+#work{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(305px,1fr);gap:clamp(32px,5.4vw,110px);align-items:start}
+.media{min-width:0}
+#drop{position:relative;aspect-ratio:16/9;display:grid;align-items:center;isolation:isolate;background:#100f10;overflow:hidden}
+#drop.empty{cursor:pointer}
+#drop.hover{outline:2px solid var(--orange);outline-offset:6px}
+#drop img,#drop video{display:block;position:absolute;inset:0;height:100%;width:100%;object-fit:contain;background:#050506;z-index:-1}
+#drop img{object-fit:cover;opacity:.4;filter:saturate(.65)}
+#pick{color:white;font-size:clamp(16px,1.32vw,22px);letter-spacing:.045em;position:absolute;inset:0;background:linear-gradient(0deg,#040508b0,transparent);display:flex;flex-direction:column;gap:.7em;align-items:center;justify-content:center}
+#pick svg{width:3.2em;height:3.2em;padding:.78em;border-radius:50%;border:1px solid #ffbe95;background:#160e0885;color:var(--orange);transition:transform .3s}
+#pick:hover svg{transform:scale(1.1)}
+#pick small{font-size:13px;color:#e0dcda;letter-spacing:.06em}
+.tools{margin-top:14px;color:var(--mist);font-size:14px;gap:.75em}
+#change{color:var(--orange);flex-shrink:0}
+#file-name{font-family:var(--mono);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#slider{position:relative;display:flex;justify-content:space-between;min-height:44px;align-items:center;gap:18px;margin:18px 0 0;font-size:14px;color:var(--cream)}
+#slider output,.field small{font:12px var(--mono);color:var(--mist)}
+#slider output{color:#ffb181}
+#poster{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#slider:has(input:focus-visible){outline:1px solid var(--orange);outline-offset:3px}
+form{padding-top:0}
+.field{font-size:15px;color:var(--cream);margin:0 0 .68em}
+#name,#desc{display:block;width:100%;border:1px solid #ffffff2e;border-radius:2px;padding:.8em .97em;background:#101012;outline-offset:0;font-size:16px}
+#name{margin-bottom:clamp(24px,3.6vh,64px)}
+#desc{resize:vertical;min-height:86px}
+#name:focus,#desc:focus{border-color:var(--orange);outline:0}
+::placeholder{color:#8c8987}
+.actions{margin-top:clamp(23px,3.9vh,56px);justify-content:start}
+.action{background:var(--orange);color:#1a0f06;padding:.75em 1.4em;letter-spacing:.04em;font-weight:550;border-radius:2px;justify-content:center}
+.action:hover{background:#ffaa70;color:#160d09}
+.action:disabled{opacity:.48}
+.note{font-size:14px;font-weight:400;color:var(--mist);margin:1.24em 0 0}
+#alert{font-size:14px;color:#ffac79;white-space:pre-line;margin:1.5em 0 0}
+#saved h2{font:500 clamp(28px,3vw,52px)/1.3 var(--serif);margin:.6em 0 .1em;overflow-wrap:anywhere}
+#saved span{font-size:14px;color:var(--orange)}
+#again{font-size:15px}
+#file-preview{display:block}
+@media(max-width:860px){
+  header{height:68px}
+  .top{margin:32px 0 26px}
+  #work{display:block}
+  form,#saved{margin-top:32px}
+  #desc{height:96px}
+  .brand{font-size:18px}
+  .top span{font-size:12px}
+  h1{font-size:36px}
+  #pick small{font-size:11px}
+  #slider{gap:12px;margin-top:12px}
+  .action{font-size:15px}
+  #pick{gap:.4em}
+}
+</style></head>
+<body>
+<header>
+ <a class="brand" href="/site/" target="_blank" rel="noopener"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M18 20H10C-2 20 2 3 12 3H30C42 3 38 20 28 20H21M21 3L17 25"/></svg>Qin Peng</a>
+ <a href="/">回到写作台</a><a href="/site/#works" target="_blank" rel="noopener">预览作品集<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</header>
+<main>
+ <div class="top"><h1>新增影片</h1><span>仅在本机</span></div>
+ <div id="work">
+  <div class="media">
+   <input type="file" id="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden>
+   <div id="drop" class="empty">
+    <img id="still" alt="">
+    <video id="preview" playsinline preload="metadata" muted hidden></video>
+    <button id="pick"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>拖入视频，或点此选择<small>MP4 · MOV · M4V · WebM · MKV</small></button>
+   </div>
+   <div id="slider" hidden><label for="poster">拖动选封面</label><input id="poster" type="range" value="0" min="0" max="30" step=".01"><output for="poster">00:00</output></div>
+   <div class="tools" hidden><span id="file-name"></span><button id="change">更换视频</button></div>
+  </div>
+  <form id="form">
+   <label for="name" class="field">作品标题<small>必填</small></label>
+   <input id="name" type="text" maxlength="44" placeholder="例如，经海路" required autocomplete="off">
+   <label for="desc" class="field">一句简介<small>选填</small></label>
+   <textarea id="desc" rows="3" maxlength="144" placeholder="想让观众注意哪一刻？"></textarea>
+   <div class="actions"><button type="submit" class="action" id="save" disabled><span>添加到作品集</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+   <p class="note">会在本机生成封面和独立放映页。原视频保持不变，保存后仍需发布网站，朋友才能看到。</p>
+  </form>
+  <div id="saved" hidden>
+   <span>已加入本机作品集</span><h2></h2><p class="note" id="details"></p>
+   <div class="actions"><a class="action" target="_blank" rel="noopener" id="open">查看放映页 <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><button id="again">再加一部</button></div>
+   <p class="note">发布时，把 public 文件夹里的内容同步到新站点。此页面仅供你自己使用。</p>
+  </div>
+ </div>
+ <p id="alert" role="status"></p>
+</main>
+<script src="/site/films.js"></script>
+<script>
+const $=s=>document.querySelector(s)
+const file=$('#file'), drop=$('#drop'),pick=$('#pick'),title=$('#name'),desc=$('#desc'),form=$('#form'),still=$('#still'),video=$('#preview'),slider=$('#poster'),save=$('#save'),message=$('#alert')
+const size=n=>(n/1048576).toFixed(1)+' MiB'
+const tc=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')+'.'+String(Math.floor((t%1)*100)).padStart(2,'0')
+let objectURL='', movie=null,busy=false,baseName='',finished=false
+function ready(){save.disabled=busy||!movie||!title.value.trim()}
+function updateIntro(){
+  still.hidden=!(window.FILMS&&FILMS[0])
+  if(!still.hidden)still.src='/site/'+FILMS[0].poster
+}
+updateIntro()
+function preview(f){
+ if(busy||finished||!f)return
+ if(!f.size||!(/\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name))){message.textContent='请选择 MP4、MOV、M4V、WebM 或 MKV 视频。';return}
+ if(objectURL)URL.revokeObjectURL(objectURL)
+ movie=f
+ message.textContent=''
+ if(!title.value.trim()||title.value===baseName)title.value=baseName=f.name.replace(/\.[^.]+$/,'').slice(0,44)
+ ready()
+ drop.classList.remove('empty')
+ pick.hidden=still.hidden=true
+ $('#slider').hidden=true
+ $('.tools').hidden=false
+ $('#file-name').textContent=f.name+' · '+size(f.size)
+ slider.value=0
+ video.hidden=false
+ objectURL=URL.createObjectURL(f)
+ video.src=objectURL
+}
+video.onloadedmetadata=()=>{
+ if(!movie||!isFinite(video.duration))return
+ slider.max=Math.max(0,video.duration-.08)
+ slider.value=video.duration*.23
+ $('#slider').hidden=false
+ slider.oninput()
+}
+video.onerror=()=>{
+ if(!movie||finished)return
+ $('#slider').hidden=true
+ slider.value=0
+ video.hidden=true
+ message.textContent='浏览器无法预览这部影片。仍可尝试添加，工具会从开头截取封面。'
+}
+slider.oninput=()=>{video.currentTime=+slider.value;$('output').value=tc(+slider.value)}
+title.oninput=ready
+pick.onclick=$('#change').onclick=()=>file.click()
+file.onchange=()=>{preview(file.files[0]);file.value=''}
+document.ondragover=e=>{e.preventDefault();if(!busy&&!finished)drop.classList.add('hover')}
+document.ondragleave=e=>{if(!e.relatedTarget)drop.classList.remove('hover')}
+document.ondrop=e=>{e.preventDefault();drop.classList.remove('hover');preview(e.dataTransfer.files[0])}
+function loading(v){
+ busy=v
+ for(const el of [title,desc,slider,$('#change')])el.disabled=v
+ ready()
+ $('#save span').textContent=v?'正在处理影片…':'添加到作品集'
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(!movie||busy||!title.value.trim())return
+ loading(true)
+ message.textContent=movie.size>=95*1048576?'这部影片较大，正在生成适合网页播放的版本。请保持此页打开。':'正在本机处理视频并截取封面。'
+ try{
+  const response=await fetch('/api/films',{method:'POST',headers:{'X-Token':'__TOKEN__','X-Title':encodeURIComponent(title.value.trim()),'X-Description':encodeURIComponent(desc.value.trim()),'X-Poster':slider.value},body:movie})
+  const data=await response.json()
+  if(!response.ok){message.textContent=data.error||'添加失败，请重试。';return}
+  finished=true
+  const f=data.item
+  $('#saved h2').textContent=f.title
+  $('#details').textContent=[f.width+' × '+f.height,size(data.bytes),data.converted?'已生成网页播放版':'保留原始编码'].join('　·　')
+  $('#open').href='/site/#film/'+f.id
+  $('#saved').hidden=false
+  form.hidden=$('.tools').hidden=$('#slider').hidden=true
+  window.FILMS=[f,...(window.FILMS||[])]
+  updateIntro()
+  still.style.cssText='opacity:1;object-fit:contain;filter:none'
+  video.hidden=true
+  message.textContent=''
+  $('h1').textContent='添加完成'
+  video.removeAttribute('src');video.load()
+  URL.revokeObjectURL(objectURL);movie=null;objectURL=''
+ }catch{message.textContent='没有收到本机工具的回复。请先预览作品集，确认是否已经添加。'}
+ finally{loading(false)}
+}
+$('#again').onclick=()=>{
+ finished=false
+ form.reset()
+ form.hidden=false
+ $('#saved').hidden=true
+ pick.hidden=false
+ still.removeAttribute('style')
+ $('h1').textContent='新增影片'
+ drop.classList.add('empty')
+ ready()
+}
+if(location.protocol==='file:'){pick.disabled=true;message.textContent='请双击同一文件夹里的「打开写作台.command」来启动工具。'}
+</script>
+</body></html>

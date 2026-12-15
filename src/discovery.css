@@ -1,0 +1,20 @@
+.nt-room .bearing{
+  position:absolute;z-index:3;left:65%;top:86%;height:44px;transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:.9em;white-space:nowrap;
+  color:#f0ecead1;font:400 13px/1.55 var(--sans);letter-spacing:.07em;text-shadow:0 1px 4px #000,0 0 9px #000;
+  opacity:1;transition:opacity 1.05s;user-select:none;pointer-events:none;
+}
+.bearing svg{width:1.94em;filter:drop-shadow(0 1px 4px #000);color:#ffad78}
+.bearing input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.bearing:has(:focus-visible){outline:1px solid #ffab74;outline-offset:5px;transition:none}
+.bearing.learned:not(:focus-within),.bearing.concealed,.nt-reading .bearing{opacity:0}
+.nt-room .nt-pin,.nt-room .nt-pin span{touch-action:none}
+.nt-room.nt-drag .nt-pin,.nt-room.nt-drag .nt-pin span{cursor:grabbing}
+.nt-room.nt-drag .nt-pin span{opacity:0;pointer-events:none}
+[data-page=home]:not(.flat) #hint{display:none}
+.nt-room.nt-phone .bearing{left:50%;gap:.66em}
+.nt-room.nt-phone .bearing svg{margin-right:.72em}
+@media(prefers-reduced-motion:reduce){.bearing,.bearing span{transition:none!important}}
+.nt-room .nt-pin::before{content:"";position:absolute;pointer-events:none;inset:-33% -28%;opacity:0;background:radial-gradient(ellipse closest-side,#ffc87822,#ff8b242f 50%,transparent 100%);mix-blend-mode:screen;transition:opacity .32s}
+.nt-room.nt-highlight .nt-on::before,.nt-room .nt-pin:focus-visible::before,.nt-room .nt-pin:hover:before{opacity:1}
+.nt-room.nt-highlight .nt-on span,.nt-room .nt-pin.nt-on:focus-visible span{background:#301808}

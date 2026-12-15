@@ -1,0 +1,44 @@
+// An imported document runs in a sandbox without access to the editor or site storage.
+const policy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'"
+const sources=window.LabSources=new Map()
+function read(file,base){
+ if(sources.has(file))return Promise.resolve(sources.get(file))
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src=base+file
+  script.onload=()=>{script.remove();sources.has(file)?resolve(sources.get(file)):reject()}
+  script.onerror=()=>{script.remove();reject()}
+  document.head.append(script)
+ })
+}
+export function mount(host,{entry,icon,base=''}){
+ let cancelled=false
+ function description(text){
+   host.innerHTML='<div class="lab-description"><h1></h1><p></p></div>'
+   host.querySelector('h1').textContent=entry.title
+   host.querySelector('p').textContent=text
+ }
+ if(entry.kind==='link'){
+   description(entry.description||(entry.url?'前往独立页面体验这项实验。':'请先在写作台填写网址。'))
+   if(entry.url){
+    const open=document.createElement('a')
+    open.innerHTML='打开实验 '+icon['arrow-up-right']
+    open.href=entry.url;open.target='_blank';open.rel='noopener noreferrer'
+    const origin=document.createElement('small')
+    origin.textContent=new URL(entry.url).hostname
+    host.firstChild.append(open,origin)
+   }
+ }else if(entry.file){
+   description('正在打开实验…')
+   read(entry.file,base).then(source=>{
+    if(cancelled)return
+    const frame=document.createElement('iframe')
+    frame.title=entry.title
+    frame.setAttribute('sandbox','allow-scripts')
+    frame.setAttribute('referrerpolicy','no-referrer')
+    frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}</style>'+source
+    host.replaceChildren(frame)
+   }).catch(()=>{if(!cancelled)description('实验文件无法载入，请刷新页面重试。')})
+ }else description('请先在写作台选择一个独立网页。')
+ return {destroy(){cancelled=true;host.replaceChildren()}}
+}

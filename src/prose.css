@@ -1,0 +1,42 @@
+.prose{min-width:0;overflow-wrap:anywhere;color:#e2dfda;line-height:1.96;letter-spacing:.034em}
+.prose h1,.prose h2,.prose h3,.prose h4{font:500 1.44em/1.46 var(--serif);margin:1.6em 0 .75em;color:var(--fg);letter-spacing:.045em}
+.prose h3,.prose h4{font-size:1.2em}
+.prose>:first-child{margin-top:0}
+.prose a:not(.cta,.continue){color:#ffaa75;text-decoration:underline;text-underline-offset:.27em;text-decoration-color:#ff935b88}
+.prose strong{color:var(--fg)}
+.prose img{display:block;max-width:100%;height:auto;margin:1.8em auto}
+.prose pre,.prose code{font-family:var(--mono);font-size:.88em;background:#ffffff0c}
+.prose pre{overflow-x:auto;padding:1.3em 1.45em;line-height:1.7;letter-spacing:0}
+.prose pre code{background:none;font-size:1em}
+.prose blockquote{margin:1.5em 0;padding-left:1.25em;border-left:2px solid var(--tone);color:var(--dim)}
+.prose ul,.prose ol{padding-inline-start:1.4em}
+.prose li::marker{color:var(--tone)}
+.prose table{display:block;overflow:auto;text-align:left;border-collapse:collapse}
+.prose td,.prose th{padding:.7em;border-bottom:1px solid var(--rule)}
+.prose hr{border:0;border-top:1px solid var(--rule);margin:2.5em 0}
+.essay .cover-plate h1{overflow-wrap:anywhere}
+.essay .article-cover{display:block;width:100%;max-height:32vh;object-fit:contain;object-position:left center;margin:3.8vh 0 3vh}
+.cover-plate:has(.article-cover) h1{font-size:clamp(30px,3vw,53px)}
+.essay .cover-plate .cta{margin-top:1.6vh}
+.spread{grid-template-columns:minmax(0,40%) minmax(0,51%)}
+[data-page=journal] .entry span{flex:1;line-height:1.42;min-width:0;overflow-wrap:anywhere;padding:.62em 0}
+[data-page=journal] .entry small{max-width:6em;overflow-wrap:anywhere}
+[data-page=journal] .subjects{gap:clamp(12px,1.66vw,32px);overflow-x:auto}
+[data-page=journal] .subjects [aria-pressed=true]::after{bottom:0}
+[data-page=journal] #page{--row:clamp(48px,7.7vh,102px)}
+[data-page=journal] .rows{min-height:calc(6 * var(--row))}
+@media(max-width:900px),(max-height:590px){
+ .cover-plate:has(.article-cover){display:flex;flex-direction:column}
+ .cover-plate:has(.article-cover) h1{font-size:clamp(26px,6.7vw,43px)}
+ .essay .article-cover{width:100%;margin:1.4em 0 .2em;max-height:31vh;object-position:center}
+ .essay .cover-plate .cta{margin-top:.8em;align-self:flex-start}
+}
+@media(max-width:900px) and (orientation:portrait){
+ [data-page=journal] .subjects{gap:4vw}
+ [data-page=journal] #page{--row:clamp(46px,6.2vh,83px)}
+}
+@media(max-width:420px){
+ [data-page=journal] .subjects{gap:3.2vw}
+ [data-page=journal] .subjects button{font-size:clamp(12px,3.35vw,15px)}
+ [data-page=journal] .entry small{font-size:11px}
+}

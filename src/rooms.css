@@ -1,0 +1,94 @@
+/* The four rooms keep the exterior's ink, amber, Song type and left margin. */
+.detail #page{width:min(41vw,660px);max-height:calc(100dvh - 2 * var(--header) - 16px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
+.detail h1{font-size:clamp(44px,4.65vw,84px);letter-spacing:.043em}
+.detail .lead{color:#e0dddb;margin-top:clamp(14px,2.4vh,34px);line-height:1.85;font-size:clamp(16px,1.28vw,23px)}
+.room-index{color:var(--tone);font:500 clamp(14px,1.05vw,20px)/1.6 var(--sans);letter-spacing:.15em;display:flex;align-items:center;gap:1em;margin-bottom:clamp(17px,3.15vh,43px)}
+.room-index span{display:inline-flex;align-items:center;font:400 1em/1 var(--mono);letter-spacing:.025em;gap:1em}
+.room-index span::after{content:'';display:block;width:2.3em;height:1px;background:currentColor;opacity:.68}
+.gallery-links{display:flex;align-items:center;gap:2.45em;margin:clamp(9px,2.15vh,36px) 0 clamp(19px,4.3vh,65px)}
+.gallery-links .back{font-size:clamp(14px,1.12vw,21px);gap:.6em}
+.filmstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(13px,1.3vw,27px);max-width:91%;padding:4px}
+.frame{text-align:left}
+.frame img{display:block;width:100%;height:100%;object-fit:cover;opacity:.72;transition:opacity .32s,transform .52s}
+.frame .legend{display:flex;align-items:baseline;gap:.61em;line-height:1.6;margin-top:1em;font-size:clamp(13px,1vw,18px);color:#c9c6c4;white-space:nowrap}
+.legend b{color:#a79e99;font:400 .85em/1 var(--mono)}
+.frame[aria-pressed=true] .negative-space{outline-color:var(--tone);outline-offset:3px}
+.frame[aria-pressed=true] .legend,.frame[aria-pressed=true] b{color:#ff9557}
+.frame[aria-pressed=true] img,.frame:hover img{opacity:1}
+.frame:hover img{transform:scale(1.06)}
+.object-targets{position:absolute;inset:0;z-index:2;pointer-events:none}
+.object-targets button{position:absolute;top:-500px;left:-500px;pointer-events:auto;transform:translate(-50%,-50%);display:grid;place-items:center}
+.hanging button{width:max(33px,.5 * var(--unit));height:max(45px,.61 * var(--unit))}
+.hanging button:after{content:'';position:absolute;top:100%;height:1px;width:36%;background:#fff2cc;box-shadow:0 0 4px #864600;opacity:0;transition:opacity .28s}
+.hanging button.active:after,.hanging button:hover:after{opacity:1}
+.desk button{width:max(42px,.56 * var(--unit));height:max(42px,.56 * var(--unit))}
+.desk button::after{content:'';position:absolute;top:15%;left:15%;width:6px;height:6px;border-radius:100%;background:#fff9e7;box-shadow:0 0 0 4px #10040355,0 0 0 5px #fff0cf97,0 0 10px #6e2903;transition:transform .26s}
+.desk button:nth-child(2)::after{top:92%;left:47%}
+.desk button:nth-child(3)::after{left:90%;top:63%}
+.desk button:hover::after,.desk button.active::after{transform:scale(1.41);background:#ff8a40;box-shadow:0 0 0 3px #100403bb,0 0 0 4px #fff3db,0 0 25px 8px #ffe5af64}
+.objects{display:flex;gap:clamp(22px,3.5vw,80px);margin-top:clamp(23px,5.25vh,85px);border-bottom:1px solid var(--rule);max-width:91%}
+.objects button{display:flex;gap:.7em;align-items:center;color:var(--dim);font-size:clamp(15px,1.12vw,21px);position:relative;height:clamp(46px,6.6vh,83px);padding:0 .2em}
+.objects button[aria-pressed=true],.objects button:hover{color:#ff9a60}
+.objects button[aria-pressed=true]::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--tone)}
+.question{max-width:91%;margin-top:clamp(16px,2.9vh,44px);min-height:9.3em;font-size:clamp(16px,1.31vw,22px)}
+.question p{font:500 1.18em/1.78 var(--serif);letter-spacing:.04em;text-wrap:pretty}
+.question a{margin-top:.6em}
+#selected-print>*,.question>*{animation:reveal .38s both}
+@media (max-width:1100px){
+  .frame .legend{font-size:12px}
+  .filmstrip,.objects,.question{max-width:100%}
+  .detail .lead{font-size:clamp(14px,1.55vw,16px)}
+}
+@media (orientation:portrait) and (max-width:900px){
+  .detail #page{width:100%;max-height:none;top:40%;padding-top:1vh}
+  .detail h1{font-size:clamp(32px,9.4vw,59px)}
+  .detail .lead{font-size:clamp(14px,3.82vw,21px);margin-top:1.35vh;letter-spacing:.018em}
+  .room-index{margin-bottom:1.35vh;font-size:clamp(13px,2.4vw,17px)}
+  .gallery-links{margin:1.2vh 0 2.25vh}
+  .filmstrip{gap:3vw}
+  .frame .legend{gap:.5em;font-size:clamp(12px,3.2vw,17px)}
+  .negative-space{aspect-ratio:1.48;max-height:12.5vh}
+  .objects{gap:0;justify-content:space-between;margin-top:2.2vh}
+  .objects button{font-size:clamp(14px,3.8vw,20px);height:5.5vh;padding:0 .6em}
+  .question{font-size:clamp(15px,3.84vw,20px);margin-top:2vh;min-height:0}
+  .question p{font-size:1.1em}
+}
+@media (max-width:355px){.legend b{display:none}.detail .lead{letter-spacing:0;font-size:13.5px}}
+@media (max-height:725px){
+  .room-index{margin-bottom:1vh}
+  .objects{margin-top:1vh}
+  .question{margin-top:1.4vh}
+  .gallery-links{margin:.6vh 0 1.3vh}
+  .detail .lead{margin-top:1vh}
+  .negative-space{max-height:11.6vh}
+  .frame .legend{margin-top:.6em}
+}
+@media (max-height:610px) and (orientation:landscape) {
+  body.detail:not([data-main=home]) #page{max-height:none;top:var(--header);bottom:calc(43px + var(--end));padding-block:4px 6px}
+  .detail h1{font-size:clamp(26px,3.6vw,40px)}
+  .room-index{font-size:12px}
+  .detail .lead{font-size:13px;line-height:1.63}
+  .gallery-links{margin:2px 0 6px}
+  .objects{margin-top:6px}
+  .objects button{font-size:13px;height:37px}
+  .question{font-size:14px;margin-top:7px;min-height:auto}
+  .question p{font-size:15px;line-height:1.67}
+  .question a{margin-top:0;min-height:36px;font-size:14px}
+  .frame .legend{font-size:11px}
+  .frame .negative-space{width:100%;aspect-ratio:1.87}
+  .legend b{display:none}
+  .paints{gap:1.8vw}
+  .paints button{font-size:12px}
+  .dark-ctrl h1{font-size:3.65vw;margin-top:1vh}
+  .dark-ctrl .lead{font-size:14px;margin-top:1.3vh;line-height:1.7}
+  .dark-ctrl .related,.dark-ctrl .quiet,.dark-ctrl .paints{margin-top:.65vh;padding-top:0}
+  .print{position:sticky;top:5vh}
+}
+@media(max-height:430px) and (orientation:landscape){
+  .detail .room-index{display:none}
+  .detail h1{font-size:clamp(25px,3.5vw,30px)}
+}
+@media(max-height:615px) and (orientation:portrait){
+ .detail #page{padding-block:.55vh}
+ .detail h1{font-size:30px}
+}

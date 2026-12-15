@@ -1,0 +1,39 @@
+[data-page=works] .gallery-links{margin-bottom:clamp(6px,1.75vh,24px)}
+#selected-print .lead{white-space:pre-line;max-width:23em;min-height:3.7em;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#selected-print h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+#selected-print .long-name{font-size:clamp(26px,3.4vw,57px)}
+.film-info,.reel-nav,.reel-nav>div,.reel-nav button{display:flex;align-items:center}
+.film-info{font-size:clamp(13px,1vw,19px);gap:.6em;color:#d2cfcb;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.film-info i{width:3px;height:3px;border-radius:50%;background:var(--tone)}
+.reel-nav{width:91%;justify-content:space-between;margin:0 0 clamp(5px,1vh,16px);border-top:1px solid var(--rule);padding-top:clamp(6px,1.4vh,18px)}
+.reel-nav .back{color:var(--fg);letter-spacing:.035em}
+.reel-nav .back:hover,.reel-nav button:hover{color:var(--tone)}
+.reel-nav button{width:42px;height:44px;justify-content:center;font-size:14px}
+#after-work{margin-right:-12px}
+#reel-position{font:400 clamp(12px,1vw,17px)/1 var(--mono);color:var(--dim);white-space:pre}
+#reel-position b{color:var(--tone);font-weight:500}
+.frame,.frame .legend span{min-width:0}
+.frame .legend span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame .negative-space{width:100%}
+.film-time svg{fill:currentColor;width:.89em;height:.89em}
+@media(max-width:1100px){.reel-nav{width:100%}}
+@media(max-width:900px){
+ .reel-nav{margin-bottom:.6vh;padding-top:.5vh}
+ #reel-position{font-size:13px}
+}
+@media(max-height:740px) {
+  [data-page=works] .room-index{margin-bottom:.5vh;font-size:12px}
+  [data-page=works] .gallery-links{margin:0 0 .5vh}
+  .reel-nav{padding-top:.3vh;margin-bottom:.4vh}
+  .reel-nav button,.reel-nav .back{min-height:36px;height:36px}
+  #selected-print .lead{line-height:1.6;min-height:3.2em}
+}
+@media(max-height:610px){
+  #selected-print h1{font-size:28px}
+  [data-page=works] .room-index{display:none}
+  [data-page=works] .gallery-links{margin:0}
+  .reel-nav{border-top:0;margin:0 0 .5vh;padding:0}
+  .reel-nav button,.reel-nav .back{min-height:32px;height:32px}
+  #selected-print .cta,.gallery-links .back{min-height:38px}
+  .reel-nav .back{font-size:13px}
+}

@@ -1,0 +1,96 @@
+[data-page=journal] #page{--row:clamp(54px,8.5vh,108px)}
+.shelf,.subjects{display:flex;align-items:center;justify-content:space-between}
+.shelf .back{gap:.6em;margin-top:1.2em}
+.shelf .back svg{color:var(--tone)}
+[data-page=journal] #page .subjects{row-gap:0}
+.subjects{justify-content:flex-start;flex-wrap:wrap;gap:clamp(18px,2.1vw,44px);margin-top:clamp(14px,3.4vh,60px);border-bottom:1px solid var(--rule)}
+.subjects button{display:inline-flex;gap:.39em;align-items:center;max-width:100%;white-space:normal;overflow-wrap:anywhere;position:relative;color:var(--dim);font-size:clamp(14px,1.03vw,20px);min-height:clamp(46px,6.4vh,70px)}
+.subjects button:last-child{margin-left:auto}
+.subjects button .icon{font-size:.92em}
+.subjects [aria-pressed=true],.subjects button:hover{color:#ff985e}
+.subjects [aria-pressed=true]::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--tone)}
+[data-page=journal] .rows{margin-top:0;min-height:calc(5 * var(--row));border:0}
+[data-page=journal] .entry{min-height:var(--row);font-size:clamp(17px,1.46vw,29px);letter-spacing:.025em;animation:reveal .33s both}
+.entry span{transition:translate .27s}
+.entry:hover span{translate:4px 0}
+.entry i{color:var(--tone);margin-left:.15em}
+.entry i .icon,#save-note[aria-pressed=true] svg{fill:var(--tone)}
+.entry i .icon{width:.96em}
+.empty-books{color:var(--dim);padding:2.6em 0 1em;font-size:clamp(14px,1.12vw,20px);line-height:1.9}
+.lamp button{width:max(56px,.84 * var(--unit));height:max(56px,.84 * var(--unit));border-radius:50%}
+.lamp button:hover{box-shadow:0 0 36px #ffdf899c,inset 0 0 12px #fff3ca}
+.essay #page{--paper:min(100%,1520px);--rail:clamp(52px,7.6vh,96px);padding-bottom:8vh}
+.essay .paper-nav{max-width:var(--paper);position:sticky;top:0;z-index:2;gap:12px;height:var(--rail);background:var(--bg);animation:none!important}
+.essay .paper-nav .back{margin-right:auto}
+.essay .paper-nav button{margin:0}
+.essay #save-note{margin-right:-9px}
+#read-line{position:absolute;height:2px;inset:auto 0 -1px;transform-origin:left;background:var(--tone)}
+.spread{display:grid;grid-template-columns:40% 51%;justify-content:space-between;max-width:var(--paper);margin:auto;padding-top:clamp(38px,7vh,132px);align-items:start}
+.essay article{width:100%;max-width:38em;margin:0;justify-self:end;font-size:clamp(17px,1.33vw,23px);padding-top:0}
+.essay article p,.essay article.large p{font-size:1em;line-height:2.04;letter-spacing:.054em;text-align:justify;color:#e2dfda;margin:0 0 1.26em;overflow-wrap:break-word}
+.essay article.large{font-size:clamp(21px,1.63vw,28px)}
+.cover-plate{overflow-wrap:anywhere;position:sticky;top:calc(var(--rail) + min(7vh,132px));align-self:start}
+.cover-plate .label{font-size:clamp(13px,1.04vw,18px);letter-spacing:.08em;margin:0 0 1.45em}
+.cover-plate h1{font-size:clamp(29px,3.46vw,66px);line-height:1.36;letter-spacing:.03em;margin:0}
+.cover-plate p{font:500 clamp(15px,1.28vw,21px)/1.93 var(--serif);color:#c8bcb1;letter-spacing:.052em;max-width:23em;text-wrap:balance}
+#engraving{display:block;width:100%;max-height:38vh;object-fit:contain;object-position:left center;margin:2.2vh 0}
+.closing{margin-top:2em}
+.essay article .cta{margin:0}
+.continue{display:flex;align-items:center;gap:1.35em;border-top:1px solid var(--rule);margin-top:4vh;padding:2.5vh 0;font:500 clamp(18px,1.54vw,26px)/1.5 var(--serif)}
+.continue:hover,.continue:hover small{color:var(--tone)}
+.continue small{font:400 clamp(13px,1vw,17px)/1 var(--sans);color:var(--dim)}
+.continue .icon{margin-left:auto;color:var(--tone)}
+@media(max-width:1050px){
+ .entry i{margin-left:auto}
+ .subjects{gap:1.85vw}
+ .subjects button{font-size:13px}
+}
+@media (orientation:portrait) and (max-width:900px){
+ [data-page=journal] #page{--row:clamp(47px,6.55vh,83px)}
+ .shelf .back{margin:0;font-size:clamp(13px,2.6vw,17px)}
+ .subjects{margin-top:1.35vh;gap:5.2vw}
+ .subjects button{font-size:clamp(13px,3.48vw,18px);min-height:max(42px,5.25vh)}
+ [data-page=journal] .entry{font-size:clamp(16px,4.35vw,24px)}
+ .entry i{margin-left:0}
+}
+@media (max-width:900px), (max-height:590px){
+ .essay #page{--paper:min(100%,660px);--rail:48px}
+ .spread{display:block;padding-top:3.5vh}
+ .cover-plate{position:relative;top:auto;display:flex;flex-direction:column-reverse}
+ .cover-plate h1{font-size:clamp(28px,7vw,44px);line-height:1.42;letter-spacing:.006em}
+ .cover-plate .label{margin-bottom:.8em}
+ .cover-plate p{display:none}
+ #engraving{height:clamp(124px,22vh,238px);object-position:center;width:100%;margin:0 0 2.4vh}
+ .essay article{margin:1.5em auto 0;max-width:none;font-size:clamp(16px,4vw,20px)}
+ .essay article.large{font-size:clamp(19px,4.7vw,25px)}
+ .essay article p,.essay article.large p{line-height:1.95;letter-spacing:.035em}
+}
+@media(max-width:370px){
+ .entry i{margin-left:auto}
+ .subjects{gap:4.6vw}
+}
+@media(orientation:landscape) and (max-height:610px){
+ .subjects{margin-top:1vh;gap:1.4vw}
+ [data-page=journal] .entry{font-size:14px}
+ [data-page=journal] #page{--row:48px}
+ .shelf .back{font-size:12px;margin-top:0}
+}
+@media (max-height:740px) and (orientation:portrait){
+ [data-page=journal] #page{--row:clamp(42px,6.51vh,48px);padding-block:0}
+ .subjects{margin-top:.45vh}
+ .subjects button{min-height:38px}
+ .shelf .back{min-height:36px}
+}
+@media(max-height:660px) and (orientation:portrait){
+ [data-page=journal] .room-index{display:none}
+ [data-page=journal] #page{--row:clamp(40px,7.38vh,46px)}
+ .shelf h1{font-size:28px}
+ .subjects{margin-top:0}
+ .subjects button{min-height:36px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ [data-page=journal] #page{--row:clamp(35px,9.85vh,46px)}
+ [data-page=journal] .shelf h1{font-size:26px}
+ .shelf .back,.subjects button{min-height:31px}
+ .subjects{margin-top:2px}
+}

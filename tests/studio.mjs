@@ -1,0 +1,123 @@
+import {chromium} from 'playwright-core'
+import {once} from 'node:events'
+import {spawn} from 'node:child_process'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const root=fs.mkdtempSync('tests/studio-')
+let proc,browser
+try{
+ for(const file of ['studio.html','library.mjs','experiments.mjs','manage.mjs','content'])fs.cpSync(file,root+'/'+file,{recursive:true})
+ fs.mkdirSync(root+'/public')
+ proc=spawn(process.execPath,['manage.mjs'],{cwd:root,env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']})
+ const [data]=await once(proc.stdout,'data')
+ const origin=String(data).match(/http:\/\/127\.0\.0\.1:\d+/)[0]
+ browser=await chromium.launch({channel:'chrome'})
+ const problems=[]
+ for(const [width,height] of [[1360,810],[390,844],[320,568]]){
+  fs.rmSync(root+'/content',{recursive:true});fs.cpSync('content',root+'/content',{recursive:true})
+  const p=await browser.newPage({viewport:{width,height},hasTouch:width<800,isMobile:width<800})
+  p.setDefaultTimeout(4000)
+  p.on('pageerror',e=>problems.push(e.message))
+  const saves=[]
+  p.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/entries'))saves.push(r.postDataJSON())})
+  await p.goto(origin)
+  const el=s=>p.locator(s),click=s=>el(s).click(),fill=(s,v)=>el(s).fill(v)
+  await p.waitForSelector('[data-type=both][aria-pressed=true]')
+  assert.equal(await el('#title').inputValue(),'拾色')
+  if(process.env.SHOTS)await p.screenshot({path:'tests/studio'+width+'.jpg',quality:93})
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
+  console.log(width,await p.evaluate(()=>['.bar','#body','.foot'].map(k=>{const rect=document.querySelector(k).getBoundingClientRect();return [rect.top,rect.bottom]})))
+  await click('#new')
+  await fill('#title','临时软件')
+  await fill('#articleTitle','一篇介绍')
+  await fill('#body','我的**软件**')
+  await fill('#url','https://example.com')
+  await click('#extra summary')
+  const source=await p.evaluate(()=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=2400;canvas.height=1600
+    const ctx=canvas.getContext('2d')
+    ctx.fillStyle='#abc';ctx.fillRect(0,0,2400,1600)
+    return canvas.toDataURL().split(',')[1]
+  })
+  const pick=async()=>{
+   const chooser=p.waitForEvent('filechooser')
+   await click('#choose-cover')
+   await (await chooser).setFiles({name:'cover.png',mimeType:'image/png',buffer:Buffer.from(source,'base64')})
+   await p.waitForFunction(()=>document.querySelector('#cover-thumb').naturalWidth>0)
+   assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
+  }
+  await pick()
+  assert.deepEqual(await el('#cover-thumb').evaluate(i=>[i.naturalWidth,i.naturalHeight]),[1800,1200])
+  const cover=await el('#cover').inputValue()
+  assert.match(cover,/^cover-[a-f0-9]{12}\.webp$/)
+  if(width===1360){
+   p.once('dialog',d=>d.dismiss())
+   await click('.file:first-child')
+   assert.equal(await el('#title').inputValue(),'临时软件')
+  }
+  await p.keyboard.press('Control+s')
+  await p.waitForSelector('.previews:not([hidden])')
+  const slug=(await el('#file-id').innerText()).split('/')[1],path=root+'/content/'+slug+'/index.md'
+  assert.equal(await el('#work-preview').getAttribute('href'),'/site/#work/'+slug)
+  assert.equal(await el('#post-preview').getAttribute('href'),'/site/#post/'+slug)
+  assert.ok(fs.readFileSync(path,'utf8').includes('临时软件'))
+  assert.ok(fs.readFileSync(path,'utf8').includes(cover))
+  const bytes=fs.readFileSync(root+'/content/'+slug+'/'+cover)
+  assert.ok(bytes.length<=1.8*1024*1024)
+  assert.equal(saves[0].coverData,'data:image/webp;base64,'+bytes.toString('base64'))
+  assert.ok(await el('#cover-thumb').isHidden())
+  await fill('#body','修改后的正文')
+  await click('#save')
+  await p.waitForSelector('.previews:not([hidden])')
+  assert.ok(fs.readFileSync(path,'utf8').includes('修改后的正文'))
+  assert.ok(!('coverData' in saves[1]))
+  await pick()
+  await fill('#cover',cover)
+  assert.ok(await el('#cover-thumb').isHidden())
+  fs.appendFileSync(path,'外部修改')
+  await fill('#body','第三次修改')
+  await click('#save')
+  await p.waitForSelector('#status.error')
+  assert.ok(!('coverData' in saves[2]))
+  assert.equal(await el('#body').inputValue(),'第三次修改')
+  assert.ok(fs.readFileSync(path,'utf8').includes('外部修改'))
+  p.once('dialog',d=>d.accept())
+  await click('#new')
+  await click('[data-type=post]')
+  await fill('#title','更新日志')
+  await el('#related').selectOption(slug)
+  await fill('#body','更新啦\n\n')
+  const choose=p.waitForEvent('filechooser')
+  await click('#choose-image')
+  await (await choose).setFiles({name:'article.png',mimeType:'image/png',buffer:Buffer.from(source,'base64')})
+  await p.waitForFunction(()=>document.querySelector('#body').value.includes('![图片说明](image-'))
+  await p.keyboard.type('new UI')
+  const article=await el('#body').inputValue()
+  assert.match(article,/!\[new UI\]\(image-[a-f0-9]{12}\.webp\)/)
+  await click('#save')
+  await p.waitForSelector('.previews:not([hidden])')
+  assert.ok(await el('#work-preview').isHidden())
+  assert.equal(await el('#related').inputValue(),slug)
+  const noteSlug=(await el('#file-id').innerText()).split('/')[1]
+  const figure=saves.at(-1).images[0]
+  assert.ok(fs.existsSync(root+'/content/'+noteSlug+'/'+figure.name))
+  assert.ok(fs.readFileSync(root+'/content/'+noteSlug+'/index.md','utf8').includes(article))
+  assert.ok((await (await fetch(origin+'/site/writing.js')).text()).includes('data:image/webp;base64,'))
+  assert.ok(fs.readFileSync(root+'/public/writing.js','utf8').includes('alt=\\"new UI\\"'))
+  await click('#new')
+  await click('[data-type=work]')
+  await fill('#title','新工具')
+  await click('#save')
+  await p.waitForSelector('.previews:not([hidden])')
+  assert.ok(await el('#post-preview').isHidden())
+  await click('#new')
+  await fill('#title','草稿')
+  await el('#draft').check()
+  await click('#save')
+  await p.waitForSelector('.previews:not([hidden])')
+  assert.ok(!fs.readFileSync(root+'/public/writing.js','utf8').includes('草稿'))
+  await p.close()
+ }
+ assert.deepEqual(problems,[])
+}finally{await browser?.close();proc?.kill();fs.rmSync(root,{recursive:true,force:true})}

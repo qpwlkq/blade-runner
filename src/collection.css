@@ -1,0 +1,43 @@
+/* The public site and standalone lab share the same contact sheet. */
+.contact-top,.contact-top>div,.print-name,.film-time{display:flex;align-items:center}
+.negative-space{position:relative;display:block;overflow:hidden;aspect-ratio:1.7;background:#131313;outline:1px solid #f0e5d326;outline-offset:0;transition:outline .25s,outline-offset .25s}
+.film-time{position:absolute;right:4%;bottom:6%;gap:.3em;font:500 clamp(10px,.78vw,15px)/1 var(--mono);color:#fff9ee;background:#07090cbd;padding:.32em .46em}
+body[data-page=collection] #page{inset:calc(var(--header) + env(safe-area-inset-top)) 0 0;transform:none;max-width:none;width:100%;pointer-events:auto;overflow-y:auto;padding:0 var(--pad) 9vh}
+.contact-copy{max-width:1600px;margin:auto}
+.contact-top{justify-content:space-between;margin:3vh auto 4vh}
+.contact-top h1{font-size:clamp(32px,3.75vw,74px)}
+.contact-top>div{gap:clamp(14px,2.8vw,46px)}
+.contact-top button{min-height:44px;font-size:clamp(14px,1.1vw,24px);letter-spacing:.04em}
+.contact-top button[aria-pressed=true],.contact-top button:hover{color:var(--tone)}
+.collection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(25px,4.6vh,72px) 2vw}
+.collection-grid .negative-space{aspect-ratio:16/9;max-height:none}
+.collection-grid img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.collection-grid a:hover img{transform:scale(1.037)}
+.collection-grid a:hover .print-name{color:var(--tone)}
+.collection-grid .film-time{font-size:clamp(12px,1vw,18px)}
+.print-name{justify-content:space-between;gap:14px;font:500 clamp(19px,1.75vw,36px)/1.45 var(--serif);letter-spacing:.035em;margin-top:.75em;overflow-wrap:anywhere}
+.print-name svg{width:1em;height:1em;color:var(--tone)}
+.contact-top{gap:12px;flex-wrap:wrap}
+.contact-top h1,.contact-top button{white-space:nowrap}
+.contact-top>div{flex-wrap:wrap}
+.collection-grid>a{min-width:0}
+.collection-grid a:focus-visible .print-name{color:var(--tone)}
+@media(max-width:900px){
+ .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
+ .contact-top{margin:1vh auto 3vh}
+ .print-name{font-size:clamp(16px,3vw,22px)}
+}
+@media(max-width:500px){
+ .collection-grid .film-time{font-size:10px}
+ .contact-top h1{font-size:28px}
+}
+@media(max-width:420px){
+ .contact-top button{font-size:13px}
+ .contact-top{gap:.6em}
+ .contact-top h1{font-size:clamp(23px,6.8vw,31px)}
+}
+@media(min-width:901px) and (min-aspect-ratio:8/5){
+ .contact-top{margin:1.5vh auto 2.6vh}
+ .collection-grid{row-gap:3.5vh}
+ .print-name{margin-top:.55em}
+}

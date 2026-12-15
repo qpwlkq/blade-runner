@@ -1,0 +1,33 @@
+{
+  "name": "lit-windows",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tabler/icons": "^3.58.0",
+    "esbuild": "^0.25.11",
+    "markdown-it": "^14.3.4",
+    "playwright-core": "^1.66.0",
+    "three": "^0.180.0",
+    "yaml": "^2.9.1"
+  },
+  "scripts": {
+    "new": "node new.mjs",
+    "dev": "node manage.mjs --open",
+    "generate": "node build.mjs",
+    "build": "node build.mjs",
+    "test": "npm run test:author && node tests/day.mjs && node tests/check.mjs && node tests/rooms.mjs && node tests/flight.mjs 2",
+    "test:author": "node tests/content.mjs && node tests/studio.mjs && STATIC=1 node tests/paths.mjs",
+    "test:labs": "node tests/lab-author.mjs && node tests/director.mjs && node tests/scene.mjs && node tests/linkage.mjs && node tests/galleries.mjs",
+    "lab": "node manage.mjs --open --lab",
+    "predev": "npm run build",
+    "prelab": "npm run build",
+    "pretest": "npm run build",
+    "check:site": "node tests/release.mjs",
+    "test:publish": "node tests/publish.mjs",
+    "deploy": "node scripts/publish.mjs",
+    "predeploy": "npm run build && npm run check:site"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

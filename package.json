@@ -24,6 +24,7 @@
     "pretest": "npm run build",
     "check:site": "node tests/release.mjs",
     "test:publish": "node tests/publish.mjs",
+    "test:studio-publish": "node tests/studio-publish.mjs && node tests/deployment.mjs",
     "deploy": "node scripts/publish.mjs",
     "predeploy": "npm run build && npm run check:site"
   },

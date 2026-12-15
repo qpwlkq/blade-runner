@@ -159,6 +159,8 @@ input,textarea,select,summary{scroll-margin-bottom:130px}
 @media(max-width:550px){header{gap:12px}header nav{gap:clamp(9px,3.6vw,18px)}header nav a{white-space:nowrap;font-size:13px}header nav a:last-child svg{display:none}}
 @media(max-width:380px){header nav a svg{display:none}}
 </style>
+<link rel="stylesheet" href="/publish.css">
+<script src="/publish.js" defer data-key="__TOKEN__"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -234,6 +236,7 @@ input,textarea,select,summary{scroll-margin-bottom:130px}
    <div class="save-group">
     <label for="draft" class="draft" title="勾选后只在本机预览，正式构建会跳过此稿"><input id="draft" type="checkbox" disabled>草稿</label>
     <button type="submit" id="save" disabled title="⌘S 或 Ctrl+S"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12l4 4v12H4zm4 0v6h7V4M8 20v-6h8v6"/></svg><span>保存到本机</span></button>
+    <button type="button" id="publish-site" aria-haspopup="dialog" aria-controls="publish-panel" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 18-7-7 18-3.5-7.5L3 10Zm7.5 3.5L21 3"/></svg><span>发布网站</span></button>
    </div>
   </div>
  </form>
@@ -282,7 +285,7 @@ function sync(){
   save.disabled=!dirty||busy
   $('.previews').hidden=dirty||!current
   const saved=current?'已保存':'新稿件'
-  note((dirty?'未保存':saved)+(draft.checked?' · 草稿仅供预览':' · 仅在本机'))
+  note((dirty?'未保存':saved)+(draft.checked?' · 草稿仅供预览':current||dirty?' · 本机稿件':''))
   body.required=mode!=='work'&&!draft.checked
   $('#words').textContent=body.value.replace(/\s+/g,'').length+' 字'
 }
@@ -455,6 +458,7 @@ form.onkeydown=e=>{
 $('#date').oninvalid=()=>{$('#extra').open=true}
 window.addEventListener('beforeunload',e=>{if(changed()){e.preventDefault();e.returnValue=''}})
 document.addEventListener('keydown',e=>{
+  if(document.querySelector('#publish-panel[open]'))return
   if(e.key.toLowerCase()==='s'&&(e.metaKey||e.ctrlKey)){
     e.preventDefault()
     if(!busy&&changed())form.requestSubmit()
@@ -482,8 +486,8 @@ async function request(options){
   if(!result.ok)throw new Error(payload.error||'稿件无法保存，请检查最新文件。')
   return payload
 }
-form.onsubmit=async e=>{
-  e.preventDefault()
+form.onsubmit=e=>{e.preventDefault();saveCurrent()}
+async function saveCurrent(){
   if(!ready||busy||!changed())return
   const draftData=data()
   if(!draftData.title.trim()){note('请填写标题。',true);$('#title').focus();return}
@@ -518,6 +522,16 @@ async function start(){
     ready=true;lock(false)
     load(selected||entries.find(el=>el.type==='both')||entries[0])
   }catch(error){ready=false;lock(true);note('读取失败。'+error.message,true)}
+}
+window.authoring={
+ busy:()=>busy||!ready,
+ dirty:changed,
+ draft:()=>draft.checked,
+ save:async()=>{
+   if(!form.noValidate&&!form.reportValidity())return false
+   await saveCurrent()
+   return !changed()
+ }
 }
 start()
 </script>

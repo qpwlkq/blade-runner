@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 const root=fs.mkdtempSync('tests/director-')
-for(const f of ['library.mjs','experiments.mjs','experiment.html','manage.mjs','experiments'])fs.cpSync(f,root+'/'+f,{recursive:true})
+for(const f of ['library.mjs','experiments.mjs','experiment.html','manage.mjs','publish.js','publish.css','experiments'])fs.cpSync(f,root+'/'+f,{recursive:true})
 const proc=spawn(process.execPath,['manage.mjs'],{cwd:root,env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']})
 const [data]=await once(proc.stdout,'data')
 const origin=String(data).match(/http:\/\/127\.0\.0\.1:\d+/)[0]

@@ -76,11 +76,14 @@ form{padding-top:0}
   .action{font-size:15px}
   #pick{gap:.4em}
 }
-</style></head>
-<body>
+</style><link rel="stylesheet" href="/publish.css">
+<script src="/publish.js" defer data-key="__TOKEN__"></script>
+</head>
+<body class="film-editor">
 <header>
- <a class="brand" href="/site/" target="_blank" rel="noopener"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M18 20H10C-2 20 2 3 12 3H30C42 3 38 20 28 20H21M21 3L17 25"/></svg>Qin Peng</a>
- <a href="/">回到写作台</a><a href="/site/#works" target="_blank" rel="noopener">预览作品集<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+ <a class="brand" href="/site/" target="_blank" rel="noopener"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M18 20H10C-2 20 2 3 12 3H30C42 3 38 20 28 20H21M21 3L17 25"/></svg><span>Qin Peng</span></a>
+ <nav><a href="/">写作台</a><a href="/site/#works" target="_blank" rel="noopener">预览作品集<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<button type="button" id="publish-site" aria-haspopup="dialog" aria-controls="publish-panel" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 18-7-7 18-3.5-7.5L3 10Zm7.5 3.5L21 3"/></svg><span>发布网站</span></button></nav>
 </header>
 <main>
  <div class="top"><h1>新增影片</h1><span>仅在本机</span></div>
@@ -106,7 +109,7 @@ form{padding-top:0}
   <div id="saved" hidden>
    <span>已加入本机作品集</span><h2></h2><p class="note" id="details"></p>
    <div class="actions"><a class="action" target="_blank" rel="noopener" id="open">查看放映页 <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><button id="again">再加一部</button></div>
-   <p class="note">发布时，把 public 文件夹里的内容同步到新站点。此页面仅供你自己使用。</p>
+   <p class="note">检查放映效果后，点右上角「发布网站」即可让朋友看到。</p>
   </div>
  </div>
  <p id="alert" role="status"></p>
@@ -169,8 +172,8 @@ function loading(v){
  ready()
  $('#save span').textContent=v?'正在处理影片…':'添加到作品集'
 }
-form.onsubmit=async e=>{
- e.preventDefault()
+form.onsubmit=e=>{e.preventDefault();saveCurrent()}
+async function saveCurrent(){
  if(!movie||busy||!title.value.trim())return
  loading(true)
  message.textContent=movie.size>=95*1048576?'这部影片较大，正在生成适合网页播放的版本。请保持此页打开。':'正在本机处理视频并截取封面。'
@@ -207,6 +210,17 @@ $('#again').onclick=()=>{
  drop.classList.add('empty')
  ready()
 }
-if(location.protocol==='file:'){pick.disabled=true;message.textContent='请双击同一文件夹里的「打开写作台.command」来启动工具。'}
+window.authoring={
+ busy:()=>busy,
+ dirty:()=>!finished&&Boolean(movie||title.value.trim()||desc.value.trim()),
+ save:async()=>{
+   if(!movie){message.textContent='请先选择影片。';pick.focus();return false}
+   if(!form.reportValidity())return false
+   if(!title.value.trim()){message.textContent='请填写作品标题。';title.focus();return false}
+   await saveCurrent()
+   return finished
+ }
+}
+if(location.protocol==='file:'){pick.disabled=true;message.textContent='请从本机写作台打开影片页。'}
 </script>
 </body></html>

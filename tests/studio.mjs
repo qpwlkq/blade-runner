@@ -6,7 +6,7 @@ import fs from 'node:fs'
 const root=fs.mkdtempSync('tests/studio-')
 let proc,browser
 try{
- for(const file of ['studio.html','library.mjs','experiments.mjs','manage.mjs','content'])fs.cpSync(file,root+'/'+file,{recursive:true})
+ for(const file of ['studio.html','library.mjs','experiments.mjs','manage.mjs','publish.js','publish.css','content'])fs.cpSync(file,root+'/'+file,{recursive:true})
  fs.mkdirSync(root+'/public')
  proc=spawn(process.execPath,['manage.mjs'],{cwd:root,env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']})
  const [data]=await once(proc.stdout,'data')

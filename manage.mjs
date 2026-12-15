@@ -34,6 +34,13 @@ function send(res, status, value) {
 }
 
 function staticContent(req, res, location) {
+  if(location==='/publish.js'||location==='/publish.css'){
+    const file=path.join(base,location.slice(1))
+    if(fs.realpathSync(file)!==file)throw new Problem('无法读取项目以外的文件。',403)
+    const data=fs.readFileSync(file)
+    res.writeHead(200,{'Content-Type':(location.endsWith('.js')?'text/javascript':'text/css')+'; charset=utf-8'})
+    return res.end(data)
+  }
   if(location==='/api/experiments')return send(res,200,{entries:experiments()})
   if(/^\/site\/lab\/(catalog|piece-[a-f0-9]{24})\.js$/.test(location)){
     const data=previewScript(path.basename(location))
@@ -51,19 +58,20 @@ function staticContent(req, res, location) {
     res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'})
     return res.end(html)
   }
-  if (location === '/site') {
-    res.writeHead(302, {Location:'/site/'})
+  if (location === '/site'||location==='/release') {
+    res.writeHead(302, {Location:location+'/'})
     return res.end()
   }
-  const name = location === '/site/' ? 'index.html' : location.slice(6)
-  const safe = /^\/site\/(?:index\.html|lab\/index\.html|films\.js|apps\/[a-zA-Z0-9_-]+\/(?:index\.html|cover\.webp)|films\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|webp|png|mp4))?$/
+  // /site/ injects drafts above. /release/ reads the files generated for visitors.
+  const safe = /^\/(?:site|release)\/(?:index\.html|lab\/(?:index\.html|catalog\.js|piece-[a-f0-9]{24}\.js)|writing\.js|note-images\/[a-f0-9]{20}\.(?:png|jpe?g|webp|gif|avif)|films\.js|apps\/[a-zA-Z0-9_-]+\/(?:index\.html|cover\.webp)|films\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|webp|png|mp4))?$/
   if (!safe.test(location)) throw new Problem('找不到文件。',404)
+  const name=location.slice(location.indexOf('/',1)+1)||'index.html'
   const file = path.join(site,name)
   if (fs.realpathSync(file) !== file) throw new Problem('无法读取站点目录以外的文件。',403)
   const info = fs.statSync(file)
   if (!info.isFile()) throw new Problem('找不到文件。',404)
   const size = info.size
-  const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mp4':'video/mp4','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.png':'image/png'}
+  const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mp4':'video/mp4','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.png':'image/png','.gif':'image/gif','.avif':'image/avif'}
   const headers = {'Content-Type': types[path.extname(name)], 'Accept-Ranges':'bytes'}
   let start = 0, end = size-1
   if (req.headers.range) {
@@ -237,6 +245,24 @@ const server = http.createServer(async(req,res)=>{
     if (headers.host !== authority || (headers.origin && headers.origin !== origin))
       throw new Problem('只允许从本机编辑器访问。',403)
     const location = req.url.split('?')[0]
+    if(location==='/api/publish'){
+      if(req.method!=='POST')throw new Problem('不支持此操作。',405)
+      if(headers.origin!==origin||headers['x-token']!==token)throw new Problem('请刷新写作台后重试。',403)
+      if(headers['content-type']?.split(';')[0].trim().toLowerCase()!=='application/json')
+        throw new Problem('请发送 JSON 请求。',415)
+      const chunks=[]
+      let size=0
+      for await(const chunk of req){
+        size+=chunk.length
+        if(size>1024)throw new Problem('请求内容过长。',413)
+        chunks.push(chunk)
+      }
+      let body
+      try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{throw new Problem('请求内容无法读取。')}
+      const {publication}=await import('./scripts/publication.mjs')
+      const [status,value]=publication(body)
+      return send(res,status,value)
+    }
     const isLab=location==='/api/experiments'
     if(req.method==='POST'&&(location==='/api/entries'||isLab)){
       if(headers.origin!==origin||headers['x-token']!==token)throw new Problem('请刷新写作台后重试。',403)

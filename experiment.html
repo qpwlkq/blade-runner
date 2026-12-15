@@ -265,6 +265,8 @@ input,textarea,select,summary{scroll-margin-bottom:130px}
 #prompt:focus{outline:1px solid var(--line)}
 @media(max-width:440px){.prompt-line{font-size:13px}#prompt{font-size:16px}.route .routes{display:grid;grid-template-columns:repeat(4,1fr)}}
 </style>
+<link rel="stylesheet" href="/publish.css">
+<script src="/publish.js" defer data-key="__TOKEN__"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -350,6 +352,7 @@ input,textarea,select,summary{scroll-margin-bottom:130px}
    <div class="save-group">
     <label for="draft" class="draft" title="勾选后只在本机预览，正式构建会跳过此稿"><input id="draft" type="checkbox" disabled>草稿</label>
     <button type="submit" id="save" disabled title="⌘S 或 Ctrl+S"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12l4 4v12H4zm4 0v6h7V4M8 20v-6h8v6"/></svg><span>保存到本机</span></button>
+    <button type="button" id="publish-site" aria-haspopup="dialog" aria-controls="publish-panel" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 18-7-7 18-3.5-7.5L3 10Zm7.5 3.5L21 3"/></svg><span>发布网站</span></button>
    </div>
   </div>
  </form>
@@ -385,7 +388,7 @@ function lock(active){
 }
 function sync(){
  const modified=dirty()
- status((newCopy?'新副本':!state.slug?'新实验':modified?'未保存':'已保存')+(draft.checked?' · 草稿仅本机可见':' · 生成网站时包含此实验'))
+ status((newCopy?'新副本':!state.slug?'新实验':modified?'未保存':'已保存')+(draft.checked?' · 草稿仅本机可见':' · 本机实验'))
  $('.previews').hidden=modified||!state.slug
  save.disabled=busy||!modified
 }
@@ -710,8 +713,8 @@ async function request(opts={}){
  if(!response.ok)throw Error(result.error||'无法保存，请重试。')
  return result
 }
-form.onsubmit=async e=>{
- e.preventDefault()
+form.onsubmit=e=>{e.preventDefault();saveCurrent()}
+async function saveCurrent(){
  if(busy||!ready||!dirty()||!validate())return
  lock(true)
  status('保存中…')
@@ -724,6 +727,7 @@ form.onsubmit=async e=>{
 }
 form.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()}
 document.addEventListener('keydown',e=>{
+ if(document.querySelector('#publish-panel[open]'))return
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!busy&&ready&&dirty())form.requestSubmit()}
 })
 window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}})
@@ -737,6 +741,16 @@ async function init(){
   else if(Object.hasOwn(names,kind))load(empty(kind))
   else load(entries.find(item=>item.slug==='tomorrow')||entries[0])
  }catch(err){status(err.message,true)}
+}
+window.authoring={
+ busy:()=>busy||!ready,
+ dirty,
+ draft:()=>draft.checked,
+ save:async()=>{
+   if(!form.noValidate&&!form.reportValidity())return false
+   await saveCurrent()
+   return !dirty()
+ }
 }
 init()
 </script>

@@ -52,32 +52,78 @@ async function check(width,height){
     return bounds
   }
   async function adjust(selector){
-    const input=q(selector)
-    assert.equal(await input.evaluate(e=>getComputedStyle(e).opacity),'0')
-    await input.scrollIntoViewIfNeeded()
+    const input=q(selector),row=q('.bench-line'),output=q('.bench-line output')
+    async function checkValue(expected,max=100){
+      const value=+await input.inputValue()
+      assert.equal(await input.getAttribute('max'),String(max))
+      if(expected!==undefined)assert.equal(value,expected)
+      const fill=await row.evaluate(e=>getComputedStyle(e).getPropertyValue('--progress').trim())
+      assert.ok(fill.endsWith('%')&&Math.abs(parseFloat(fill)-100*value/max)<.1,'track '+fill+' at '+value+'/'+max)
+      assert.equal(await input.getAttribute('aria-valuetext'),await output.textContent())
+      return value
+    }
+    async function drag(x,y,dx){
+      if(touch){
+        const c=await p.context().newCDPSession(p)
+        const send=(type,offset)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+offset,y}]})
+        try{
+          await send('touchStart',0)
+          await send('touchMove',dx*.6)
+          await send('touchMove',dx)
+          await send('touchEnd',0)
+        }finally{await c.detach()}
+      }else{
+        await p.mouse.move(x,y)
+        await p.mouse.down()
+        await p.mouse.move(x+dx,y,{steps:4})
+        await p.mouse.up()
+      }
+    }
+    await row.scrollIntoViewIfNeeded()
+    await p.mouse.move(0,0)
+    await checkValue(50)
+    const visible=await input.evaluate(e=>{
+      const style=getComputedStyle(e),b=e.getBoundingClientRect()
+      return style.opacity==='1'&&style.visibility==='visible'&&style.pointerEvents!=='none'&&style.backgroundImage.includes('linear-gradient')&&
+        b.width>0&&b.height>0&&document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===e
+    })
+    assert.ok(visible,'range must be visible and interactive without hover at '+width)
+    const b=await input.boundingBox()
+    await drag(b.x+b.width/2,b.y+b.height/2,b.width*.28)
+    const moved=await checkValue()
+    assert.ok(moved>=75&&moved<=84,'thumb drag at '+width+' gave '+moved)
+    const point={x:b.width*.2,y:b.height*.5}
+    if(touch)await input.tap({position:point})
+    else await input.click({position:point})
+    const jumped=await checkValue()
+    assert.ok(jumped>=15&&jumped<=23,'track click at '+width+' gave '+jumped)
     await input.press('Home')
     await input.press('ArrowRight')
-    assert.equal(await input.inputValue(),'1')
-    const b=await input.boundingBox()
-    const x=b.x+b.width*.24,y=b.y+b.height*.5
-    if(touch){
-      const c=await p.context().newCDPSession(p)
-      const drag=(type,offset)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+offset,y}]})
-      await drag('touchStart',0)
-      await drag('touchMove',b.width*.22)
-      await drag('touchMove',b.width*.36)
-      await drag('touchEnd',0)
-      await c.detach()
-    }else{
-      await p.mouse.move(x,y)
-      await p.mouse.down()
-      await p.mouse.move(x+b.width*.36,y,{steps:4})
-      await p.mouse.up()
-    }
-    const value=+await input.inputValue()
-    assert.ok(Math.abs(value-51)<=2,selector+' value '+value+' width '+width)
+    await checkValue(1)
+    // The text row still adjusts relative to the current value, independently of the track.
+    const label=await q('.bench-line label').boundingBox()
+    await drag(label.x+label.width/2,label.y+label.height/2,(await row.boundingBox()).width*.36)
+    const relative=await checkValue()
+    assert.ok(Math.abs(relative-51)<=2,'row drag at '+width+' gave '+relative)
     await input.press('End')
-    assert.equal(await input.inputValue(),'100')
+    await checkValue(100)
+    const pendulum='.bench-names button:last-child',jelly='.bench-names button:nth-child(2)'
+    await click(pendulum)
+    await checkValue(245,490)
+    await input.press('Home')
+    await checkValue(0,490)
+    // PageUp advances 10% in Chrome. Finish with arrow keys at 0.01 per step.
+    for(let i=0;i<5;i++)await p.keyboard.press('PageUp')
+    for(let i=0;i<15;i++)await p.keyboard.press('ArrowLeft')
+    await checkValue(230,490)
+    assert.equal(await output.textContent(),'3 ∶ 4.00')
+    await click(jelly)
+    await checkValue(100)
+    await click(pendulum)
+    await checkValue(230,490)
+    await click('.bench-reset')
+    await checkValue(245,490)
+    assert.equal(await output.textContent(),'3 ∶ 4.15')
   }
   try{
     await p.goto(base+'#works')

@@ -4,7 +4,7 @@ import {sketch} from './sketch.js'
 const items=[
  {slug:'orbit',title:'日心仪',caption:'转动轨道仪的轴线。哪一刻，六条星轨看起来最像一只眼睛？',name:'轴线倾角',format:v=>Math.round((.075+v*1.31)*180/Math.PI)+'°'},
  {slug:'jelly',title:'玻璃海',caption:'左右拖动数值，给水母换一种颜色。看它的触须能不能跟上伞盖的节奏。',name:'发光色相',format:v=>Math.round((.395+.335*v)*360)+'°'},
- {slug:'pendulum',title:'摆的笔迹',caption:'让两种节奏共用一支笔。把纵向频率调到 4.00，看看线条如何交织。',name:'横纵频率比',format:v=>'3 ∶ '+(1.7+4.9*v).toFixed(2)}
+ {slug:'pendulum',title:'摆的笔迹',caption:'让两种节奏共用一支笔。把纵向频率调到 4.00，看看线条如何交织。',name:'横纵频率比',steps:490,format:v=>'3 ∶ '+(1.7+4.9*v).toFixed(2)}
 ]
 export function mount(host,{reduced,focus,cue,icon,href='#bench'}){
  const values=[.5,.5,.5],q=s=>host.querySelector(s)
@@ -36,13 +36,16 @@ export function mount(host,{reduced,focus,cue,icon,href='#bench'}){
    q('.bench-ask').textContent=a.caption
    q('.bench-line label').textContent=a.name
 
-   input.value=values[index]*100
+   // 1.70–6.60 in hundredths lets the pendulum reach exactly 4.00.
+   input.max=a.steps??100
    names.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
    engine.select(i)
    apply()
  }
  function apply(){
    const v=values[index],val=items[index].format(v)
+   input.valueAsNumber=v*input.max
+   q('.bench-line').style.setProperty('--progress',v*100+'%')
    q('output').textContent=val
    input.setAttribute('aria-valuetext',val)
    engine.change(index,v)
@@ -71,8 +74,8 @@ export function mount(host,{reduced,focus,cue,icon,href='#bench'}){
  sync()
  toggle.onclick=()=>{paused=!paused;engine.pause(paused);sync()}
  bindAdjustment(input)
- input.oninput=()=>{values[index]=+input.value/100;apply()}
- q('.bench-reset').onclick=()=>{input.value='50';values[index]=.5;apply();cue()}
+ input.oninput=()=>{values[index]=input.valueAsNumber/input.max;apply()}
+ q('.bench-reset').onclick=()=>{values[index]=.5;apply();cue()}
  names.forEach((b,i)=>b.onclick=()=>switchTo(i))
  function set(slug){
    const i=items.findIndex(x=>x.slug===slug)

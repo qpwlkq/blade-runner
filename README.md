@@ -1,4 +1,4 @@
-# 亮着的窗 · Qin Peng
+# 亮着的窗 · Winston Qin
 
 [打开网站](https://qpwlkq.github.io/blade-runner/) · [作品](https://qpwlkq.github.io/blade-runner/#works) · [实验室](https://qpwlkq.github.io/blade-runner/#lab) · [文章](https://qpwlkq.github.io/blade-runner/#journal) · [关于我](https://qpwlkq.github.io/blade-runner/#about)
 

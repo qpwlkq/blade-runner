@@ -456,7 +456,7 @@ function postcard(story,route,tex,elapsed){
     row+=char
   }
   if(row)split()
-  fit('亮着的窗     ·     Qin Peng',964,30,'#d2d2d5',700,'"Helvetica Neue", "PingFang SC", sans-serif')
+  fit('亮着的窗     ·     Winston Qin',964,30,'#d2d2d5',700,'"Helvetica Neue", "PingFang SC", sans-serif')
   return {title,canvas}
 }
 const arr='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'

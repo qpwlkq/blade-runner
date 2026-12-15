@@ -49,7 +49,7 @@ export function collection(ctx){
     filters:['影片','互动','软件'],items:works.map(w=>artwork(w,ctx))})
 }
 export function study({icon}){
-  return index(4,'书房')+'<h1 id="title" tabindex="-1">Qin Peng</h1>'+
+  return index(4,'书房')+'<h1 id="title" tabindex="-1">Winston Qin</h1>'+
     '<p class="lead bio">我对 AI 和人类的未来充满好奇。<br>这栋楼里，住着一些我舍不得放下的问题。</p>'+
     '<div class="objects" role="group" aria-label="探索书房里的物件">'+objects.map(([symbol,name],i)=>
       '<button data-object="'+i+'">'+icon[symbol]+name+'</button>').join('')+

@@ -3,7 +3,7 @@
  * Requires Node 20+. The video importer additionally uses ffmpeg and ffprobe.
  */
 import http from 'node:http'
-import {experiments,previewScript,saveExperiment} from './experiments.mjs'
+import {experiments,previewAsset,saveExperiment} from './experiments.mjs'
 import {ContentError,list,localPreview,saveEntry} from './library.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -42,9 +42,9 @@ function staticContent(req, res, location) {
     return res.end(data)
   }
   if(location==='/api/experiments')return send(res,200,{entries:experiments()})
-  if(/^\/site\/lab\/(catalog|piece-[a-f0-9]{24})\.js$/.test(location)){
-    const data=previewScript(path.basename(location))
-    res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'})
+  if(/^\/site\/lab\/(?:catalog\.js|piece-[a-f0-9]{24}\.js|cover-[a-f0-9]{24}\.(?:webp|jpg))$/.test(location)){
+    const data=previewAsset(path.basename(location))
+    res.writeHead(200,{'Content-Type':location.endsWith('.js')?'text/javascript; charset=utf-8':location.endsWith('.jpg')?'image/jpeg':'image/webp'})
     return res.end(data)
   }
   if(location==='/site/writing.js'){
@@ -63,7 +63,7 @@ function staticContent(req, res, location) {
     return res.end()
   }
   // /site/ injects drafts above. /release/ reads the files generated for visitors.
-  const safe = /^\/(?:site|release)\/(?:index\.html|lab\/(?:index\.html|catalog\.js|piece-[a-f0-9]{24}\.js)|writing\.js|note-images\/[a-f0-9]{20}\.(?:png|jpe?g|webp|gif|avif)|films\.js|apps\/[a-zA-Z0-9_-]+\/(?:index\.html|cover\.webp)|films\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|webp|png|mp4))?$/
+  const safe = /^\/(?:site|release)\/(?:index\.html|lab\/(?:index\.html|catalog\.js|piece-[a-f0-9]{24}\.js|cover-[a-f0-9]{24}\.(?:webp|jpg))|writing\.js|note-images\/[a-f0-9]{20}\.(?:png|jpe?g|webp|gif|avif)|films\.js|apps\/[a-zA-Z0-9_-]+\/(?:index\.html|cover\.webp)|films\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|webp|png|mp4))?$/
   if (!safe.test(location)) throw new Problem('找不到文件。',404)
   const name=location.slice(location.indexOf('/',1)+1)||'index.html'
   const file = path.join(site,name)

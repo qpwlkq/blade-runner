@@ -139,6 +139,25 @@ input,textarea,select,summary{scroll-margin-bottom:130px}
 #title{font-size:clamp(25px,2.1vw,38px)}
 #tip{margin-bottom:15px}
 #description,#question,#ending-text{line-height:1.52;height:46px;max-height:170px}
+#cover-row{padding:12px 0;font-size:14px}
+#choose-cover{display:flex;align-items:center;gap:14px;text-align:left}
+#choose-cover strong{font-weight:500;white-space:nowrap}
+#choose-cover small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+.cover-preview{width:104px;aspect-ratio:16/9;flex:none;display:grid;place-items:center;overflow:hidden;outline:1px dashed #ffffff42;outline-offset:-1px;color:var(--accent)}
+.cover-preview img{width:100%;height:100%;object-fit:cover}
+#choose-cover:hover .cover-preview,#cover-row.over .cover-preview{outline:1px solid var(--accent)}
+#clear-cover{color:var(--gray);font-size:13px;white-space:nowrap;margin-left:auto;min-height:42px}
+#clear-cover:hover{color:var(--accent)}
+@media(max-width:640px){
+ #cover-row,#choose-cover{gap:9px;font-size:13px}
+ .cover-preview{width:78px}
+ #choose-cover small{font-size:11px}
+ #clear-cover{font-size:12px}
+}
+@media(max-width:420px){
+ #choose-cover small{display:none}
+ .cover-preview{width:clamp(60px,19vw,78px)}
+}
 #ending-text{min-height:78px}
 #story{margin-top:14px}
 #story-top,.timeline,.steps,.steps button,.depth,.route,.route button,.routes,.entry-graphic h2,.file-select{display:flex;align-items:center}
@@ -306,6 +325,15 @@ input,textarea,select,summary{scroll-margin-bottom:130px}
    <p id="tip" class="hint" aria-live="polite"></p>
    <div class="title-field"><label for="title">实验名</label><input id="title" maxlength="24" autocomplete="off" placeholder="给实验起个名字"></div>
    <div class="field"><label for="description">一句简介</label><textarea id="description" rows="1" maxlength="80" placeholder="选填，告诉朋友可以做什么"></textarea></div>
+   <div class="field" id="cover-row">
+    <label for="cover-file">实验封面</label>
+    <input id="cover-file" type="file" hidden accept="image/jpeg,image/png,image/webp,image/avif">
+    <button type="button" id="choose-cover" title="可点选或拖入图片，自动居中裁成 16∶9">
+     <span class="cover-preview"><img id="cover-thumb" hidden alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m3 17 5-4 4 3 5-6 4 5"/></svg></span>
+     <span><strong>选择封面</strong><small>选填，可拖入图片，自动居中裁成 16∶9</small></span>
+    </button>
+    <button type="button" id="clear-cover" hidden>恢复默认</button>
+   </div>
    <section id="story" hidden>
     <div id="story-top">
       <h2>故事时间线</h2>
@@ -369,7 +397,7 @@ const hints={
 const route=(index,n=state.rounds.length)=>index.toString(2).padStart(n,'0').replaceAll('0','A').replaceAll('1','B')
 const freshRound=()=>({question:'',options:['','']})
 const freshEnd=()=>({title:'',text:''})
-const empty=(kind='story')=>({kind,title:'',description:'',draft:true,years:[2035,2055],rounds:[freshRound()],endings:[freshEnd(),freshEnd()],url:'',html:''})
+const empty=(kind='story')=>({kind,title:'',description:'',cover:'',coverData:'',draft:true,years:[2035,2055],rounds:[freshRound()],endings:[freshEnd(),freshEnd()],url:'',html:''})
 let entries=[],state={},step=0,path=0,ready=false,busy=false,filename='',initial='',lastHTML='',newCopy=false
 const statusLine=$('#status')
 function status(t,error=false){
@@ -378,7 +406,7 @@ function status(t,error=false){
 }
 function dirty(){
  if(!ready)return false
- return newCopy||state.html!==lastHTML||JSON.stringify({...state,html:''})!==initial
+ return newCopy||!!state.coverData||state.html!==lastHTML||JSON.stringify({...state,html:''})!==initial
 }
 function lock(active){
  busy=active
@@ -516,6 +544,15 @@ function showFile(){
  $('.file-select strong').textContent=loaded?filename||'已导入独立网页':'点选或拖入 HTML 文件'
  $('.file-select span').textContent=loaded?(new Blob([state.html]).size/1024).toFixed(1)+' KiB　·　点击更换文件':'单个文件，不超过 5 MiB'
 }
+function showCover(){
+ const src=state.coverData||(state.cover&&'/site/lab/'+state.cover)
+ const thumb=$('#cover-thumb')
+ if(src)thumb.src=src
+ else thumb.removeAttribute('src')
+ thumb.hidden=$('#clear-cover').hidden=!src
+ $('.cover-preview svg').style.display=src?'none':''
+ $('#choose-cover strong').textContent=src?'更换封面':'选择封面'
+}
 function showKind(){
  const kind=state.kind
  for(const b of $$('[data-kind]')){
@@ -523,6 +560,7 @@ function showKind(){
    b.title=state.slug&&b.dataset.kind!==kind?'新建'+names[b.dataset.kind]:''
  }
  $('#tip').textContent=hints[kind]
+ showCover()
  $('#story').hidden=$('.entry-graphic').hidden=kind!=='story'
  $('#link').hidden=kind!=='link';$('#source').hidden=kind!=='html'
  if(kind==='story')setNode(step,path)
@@ -565,11 +603,12 @@ for(const btn of $$('[data-kind]')){
    const kind=btn.dataset.kind
    if(state.kind===kind)return
    if(state.slug){if(permitted())load(empty(kind));return}
-   if(dirty()&&!confirm('切换类型后，仅保留实验名和简介。确认切换？'))return
-   const title=state.title,description=state.description
+   if(dirty()&&!confirm('切换类型后，仅保留实验名、简介和封面。确认切换？'))return
+   const {title,description,cover,coverData}=state
    load(empty(kind))
-   if(title||description){
+   if(title||description||cover||coverData){
      $('#title').value=state.title=title;$('#description').value=state.description=description
+     Object.assign(state,{cover,coverData});showCover()
      resize();sync()
    }
  }
@@ -630,6 +669,47 @@ form.addEventListener('input',e=>{
  }
  sync()
 })
+const coverFile=$('#cover-file'),coverRow=$('#cover-row')
+$('#choose-cover').onclick=()=>coverFile.click()
+$('#clear-cover').onclick=()=>{
+ state.cover=state.coverData=''
+ showCover();sync();$('#choose-cover').focus()
+}
+coverFile.onchange=()=>{pickCover(coverFile.files[0]);coverFile.value=''}
+coverRow.ondragover=e=>{e.preventDefault();coverRow.classList.add('over')}
+coverRow.ondragleave=()=>coverRow.classList.remove('over')
+coverRow.ondrop=e=>{e.preventDefault();coverRow.classList.remove('over');pickCover(e.dataTransfer.files[0])}
+async function pickCover(file){
+ if(!file||busy||!ready)return
+ if(!/^image\/(png|jpeg|webp|avif)$/.test(file.type)||!file.size||file.size>24*1024*1024)return status('请选择不超过 24 MiB 的 JPG、PNG、WebP 或 AVIF 图片。',true)
+ lock(true)
+ let image
+ try{
+  image=await createImageBitmap(file)
+  const canvas=document.createElement('canvas')
+  const width=Math.min(image.width,image.height*16/9),height=width*9/16
+  canvas.width=Math.max(1,Math.min(Math.round(width),1440))
+  canvas.height=Math.max(1,Math.round(canvas.width*9/16))
+  const ctx=canvas.getContext('2d')
+  ctx.imageSmoothingQuality='high'
+  ctx.drawImage(image,(image.width-width)/2,(image.height-height)/2,width,height,0,0,canvas.width,canvas.height)
+  // Use JPEG when the browser can display WebP but cannot encode it.
+  const format=document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp;base64,')?'webp':'jpeg'
+  if(format==='jpeg'){
+   ctx.globalCompositeOperation='destination-over'
+   ctx.fillStyle='#09090b';ctx.fillRect(0,0,canvas.width,canvas.height)
+  }
+  for(const quality of [.9,.78,.65]){
+   const data=canvas.toDataURL('image/'+format,quality)
+   if(!data.startsWith('data:image/'+format+';base64,'))throw Error()
+   if(data.length*.75>1024*1024)continue
+   state.coverData=data
+   showCover();sync();return
+  }
+  status('封面过大，请换一张小一些的图片。',true)
+ }catch{status('图片无法读取，请重新选择。',true)}
+ finally{image?.close();lock(false)}
+}
 const file=$('#html-file'),picker=$('.file-select')
 picker.onclick=()=>file.click()
 file.onchange=()=>{readFile(file.files[0]);file.value=''}

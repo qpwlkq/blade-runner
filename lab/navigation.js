@@ -1,7 +1,7 @@
 import {collectionPage,poster,escape} from '../src/collection.js'
 import city from '../media/lab-story.webp'
 import sunset from '../media/lab-last-light.webp'
-import stars from '../media/lab-stardust.webp'
+import wind from '../media/lab-wind.webp'
 import instruments from '../media/lab-bench.webp'
 import {mount as bench} from './bench.js'
 import {mount as story} from './future.js'
@@ -25,7 +25,13 @@ const q=s=>document.querySelector(s)
 export function createLab({icon,cue,standalone=false}){
  const roomURL=standalone?'../index.html#lab':'#lab'
  const url=e=>(standalone?'#':'#lab/')+e.slug
- const cover=e=>e===cabinet?instruments:e.kind==='story'?(e.rounds?.length>1?city:sunset):stars
+ const base=standalone?'':'./lab/'
+ function cover(entry){
+   if(entry===cabinet)return instruments
+   if(/^cover-[a-f0-9]{24}\.(?:webp|jpg)$/.test(entry.cover))return base+entry.cover
+   if(entry.kind==='story')return entry.rounds?.length>1?city:sunset
+   return wind
+ }
  let entries=order(Array.isArray(window.Experiments)?window.Experiments:[])
  const find=slug=>entries.find(e=>e.slug===slug)
 
@@ -36,7 +42,7 @@ export function createLab({icon,cue,standalone=false}){
    const controller=new AbortController()
    const timer=setTimeout(()=>controller.abort(),10000)
    try{
-     const path=standalone?'catalog.js':'./lab/catalog.js'
+     const path=base+'catalog.js'
      const response=await fetch(path+'?refresh='+Date.now(),{cache:'no-store',signal:controller.signal})
      if(!response.ok)return null
      // Read the JSON payload written by pack() without executing a fetched script.
@@ -124,7 +130,7 @@ export function createLab({icon,cue,standalone=false}){
    pane.className='lab-pane mode-'+(entry.kind==='story'?'future':entry.kind)
    q('#lab-stage').replaceChildren(pane)
    const render=entry===cabinet?bench:entry.kind==='story'?story:webpage
-   const view=render(pane,{entry,reduced,focus,icon,cue,href:url(entry),base:standalone?'':'./lab/'})
+   const view=render(pane,{entry,reduced,focus,icon,cue,href:url(entry),base})
    let moving=!reduced
    const sync=()=>view.pause?.(document.hidden||(entry!==cabinet&&!moving))
    document.addEventListener('visibilitychange',sync)

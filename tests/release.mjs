@@ -25,12 +25,24 @@ const writing=catalog('writing.js','WRITING')
 const lab=catalog('lab/catalog.js','Experiments')
 const films=catalog('films.js','FILMS')
 compare(writing,list())
-compare(lab,experiments())
+const sources=experiments()
+compare(lab,sources)
 for(const e of writing){
  for(const url of [e.url,e.cover])if(url&&!/^https?:/i.test(url))asset(url)
  for(const m of e.html.matchAll(/<img\b[^>]*?\bsrc="(note-images\/[^"]+)"/g))asset(m[1])
 }
-for(const e of lab)if(e.file)asset('lab/'+e.file)
+const covers=new Set()
+for(const e of lab){
+ if(e.file)asset('lab/'+e.file)
+ assert.equal(e.cover,sources.find(item=>item.slug===e.slug).cover,'实验封面与源文件不符 '+e.slug)
+ if(e.cover){
+   covers.add(e.cover)
+   assert.ok(fs.readFileSync(asset('lab/'+e.cover)).equals(fs.readFileSync('experiments/'+e.slug+'/'+e.cover)),'实验封面内容不符 '+e.slug)
+ }
+}
+for(const file of fs.readdirSync(path.join(root,'lab'))){
+ if(/^cover-.*\.(webp|jpg)$/.test(file))assert.ok(covers.has(file),'公开目录包含未引用的实验封面 '+file)
+}
 for(const e of films){asset(e.src);asset(e.poster)}
 for(const html of ['index.html','lab/index.html']){
  const markup=fs.readFileSync(asset(html),'utf8')

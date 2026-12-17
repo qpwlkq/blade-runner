@@ -15,6 +15,26 @@ function directory(root){
  fs.mkdirSync(root,{recursive:true})
  check(fs.realpathSync(root)===root,'请使用项目内的普通目录。')
 }
+const coverPattern=/^cover-[a-f0-9]{24}\.(?:webp|jpg)$/
+const maxCover=1024*1024
+function coverName(bytes){
+ check(bytes.length<=maxCover,'封面过大，请换一张小一些的图片。')
+ const webp=bytes.length>20&&bytes.toString('latin1',0,4)==='RIFF'&&bytes.readUInt32LE(4)+8===bytes.length&&
+   bytes.toString('latin1',8,12)==='WEBP'&&['VP8 ','VP8L','VP8X'].includes(bytes.toString('latin1',12,16))
+ const jpeg=bytes.length>20&&bytes.readUIntBE(0,3)===0xffd8ff&&bytes.readUInt16BE(bytes.length-2)===0xffd9
+ check(webp||jpeg,'封面格式无效，请重新选择图片。')
+ return 'cover-'+hash(bytes).slice(0,24)+(webp?'.webp':'.jpg')
+}
+function readCover(slug,name){
+ verifySlug(slug)
+ check(typeof name==='string'&&coverPattern.test(name),'实验封面文件名无效。')
+ const file=path.join(dir,slug,name)
+ const info=fs.lstatSync(file)
+ check(info.isFile()&&info.size<=maxCover&&fs.realpathSync(file)===file,'请检查实验封面文件。')
+ const bytes=fs.readFileSync(file)
+ check(coverName(bytes)===name,'实验封面与文件名不匹配，请在写作台重新选择。')
+ return bytes
+}
 function parse(data){
  const {kind}=data
  check(['story','html','link'].includes(kind),'请选择实验类型。')
@@ -85,7 +105,12 @@ function read(slug){
     html=fs.readFileSync(source,'utf8')
    }
   }
-  return {...parse({...data,html}),slug,savedAt:Number(data.savedAt)||(data.draft?fs.statSync(file).mtimeMs:0),revision:hash(raw+'\0'+html)}
+  const item=parse({...data,html})
+  if(data.cover){
+   readCover(slug,data.cover)
+   item.cover=data.cover
+  }
+  return {...item,slug,savedAt:Number(data.savedAt)||(data.draft?fs.statSync(file).mtimeMs:0),revision:hash(raw+'\0'+html)}
  }catch(e){throw new ContentError('experiments/'+slug+'/index.json　'+e.message)}
 }
 export function experiments(){
@@ -96,12 +121,13 @@ export function experiments(){
   .sort((a,b)=>b.savedAt-a.savedAt||a.slug.localeCompare(b.slug))
 }
 const js=v=>JSON.stringify(v).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029')
-function pack(entries){
+function pack(entries,requested){
  const files=new Map()
  const catalog=entries.map(({html,revision,savedAt,...item})=>{
+   if(item.cover&&(!requested||requested===item.cover))files.set(item.cover,readCover(item.slug,item.cover))
    if(html){
     const file='piece-'+hash(html).slice(0,24)+'.js'
-    files.set(file,'window.LabSources.set('+js(file)+','+js(html)+');\n')
+    if(!requested||requested===file)files.set(file,'window.LabSources.set('+js(file)+','+js(html)+');\n')
     return {...item,file}
    }
    return item
@@ -109,9 +135,9 @@ function pack(entries){
  files.set('catalog.js','window.Experiments = '+js(catalog)+';\n')
  return files
 }
-export function previewScript(name){
- const data=pack(experiments()).get(name)
- check(data,'找不到网页，请刷新预览。')
+export function previewAsset(name){
+ const data=pack(experiments(),name).get(name)
+ check(data,'找不到实验资源，请刷新预览。')
  return data
 }
 function write(file,bytes){
@@ -129,7 +155,7 @@ export function generateLabs(entries=experiments()){
  const files=pack(published)
  for(const [file,data] of files)write(path.join(site,file),data)
  for(const file of fs.readdirSync(site)){
-  if(/^piece-[\da-f]{24}\.js$/.test(file)&&!files.has(file))fs.unlinkSync(path.join(site,file))
+  if((/^piece-[\da-f]{24}\.js$/.test(file)||coverPattern.test(file))&&!files.has(file))fs.unlinkSync(path.join(site,file))
  }
  return published.length
 }
@@ -146,14 +172,38 @@ export function saveExperiment(input,requested){
   check(values.kind===last.kind,'已保存的实验不能更改类型，请新建实验。')
  }else{
   check(!fs.existsSync(folder),'该实验已存在，请换一个目录名。')
-  fs.mkdirSync(folder)
  }
  const {html,...meta}=values
+ // An omitted field preserves older clients' covers. An explicit empty string restores the default.
+ const cover=input.cover??last?.cover
+ let upload
+ if(input.coverData){
+  const prefix=typeof input.coverData==='string'&&input.coverData.match(/^data:image\/(webp|jpeg);base64,/)
+  check(prefix,'请重新选择封面。')
+  upload=Buffer.from(input.coverData.slice(prefix[0].length),'base64')
+  meta.cover=coverName(upload)
+  check(meta.cover.endsWith(prefix[1]==='jpeg'?'.jpg':'.webp'),'封面格式无效，请重新选择图片。')
+ }else if(cover){
+  const original=last||all.find(item=>item.cover===cover)
+  check(original?.cover===cover,'原实验封面已更改，请重新选择图片。')
+  meta.cover=cover
+  if(!last)upload=readCover(original.slug,cover)
+ }
  // Git checkouts reset mtimes. Preserve the writing desk's featured order across builds.
  meta.savedAt=Date.now()
  const prevJSON=last&&fs.readFileSync(file)
  const prevHTML=last?.kind==='html'&&fs.existsSync(source)?fs.readFileSync(source):null
+ let created
+ if(!last)fs.mkdirSync(folder)
  try{
+  if(upload){
+   const target=path.join(folder,meta.cover)
+   if(fs.existsSync(target))readCover(slug,meta.cover)
+   else{
+    fs.writeFileSync(target,upload,{flag:'wx'})
+    created=target
+   }
+  }
   if(values.kind==='html')write(source,html)
   write(file,JSON.stringify(meta,null,2)+'\n')
   const entry=read(slug)
@@ -161,6 +211,7 @@ export function saveExperiment(input,requested){
   generateLabs(entries)
   return {entry,entries}
  }catch(error){
+   if(created)fs.rmSync(created,{force:true})
    if(prevJSON)write(file,prevJSON)
    else fs.rmSync(file,{force:true})
    if(values.kind==='html'){

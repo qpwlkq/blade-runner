@@ -9,7 +9,7 @@ import {publishedWritingFiles,list} from '../library.mjs'
 import {experiments} from '../experiments.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url))
-const managed=/^(?:content\/[^/]+\/(?:index\.md|[^/]+\.(?:png|jpe?g|webp|gif|avif))|experiments\/[^/]+\/index\.(?:json|html)|public\/films\.js|public\/films\/[\w-]+\.(?:mp4|jpe?g|png|webp))$/i
+const managed=/^(?:content\/[^/]+\/(?:index\.md|[^/]+\.(?:png|jpe?g|webp|gif|avif))|experiments\/[^/]+\/(?:index\.(?:json|html)|cover-[a-f0-9]{24}\.(?:webp|jpg))|public\/films\.js|public\/films\/[\w-]+\.(?:mp4|jpe?g|png|webp))$/i
 const pendingRef='refs/writing-desk/pending'
 const lines=value=>value.split('\0').filter(Boolean)
 const paths=names=>names.join('\0')+'\0'
@@ -48,6 +48,7 @@ function sources(){
    if(item.draft)continue
    files.add('experiments/'+item.slug+'/index.json')
    if(item.kind==='html')files.add('experiments/'+item.slug+'/index.html')
+   if(item.cover)files.add('experiments/'+item.slug+'/'+item.cover)
  }
  function addMedia(name){
    const file=path.join(root,name)
@@ -85,6 +86,7 @@ function describe(file,action,head,{articles,labs,movies}){
      entry=article?yaml(raw.split(/^---\s*$/m)[1]):JSON.parse(raw)
    }catch{}
  }
+ if(!article&&name.startsWith('cover-'))return {...change,kind:'image',slug,title:(entry?.title||slug)+' · 实验封面'}
  const kind=article?(name==='index.md'?entry?.type||'post':'image'):'experiment'
  return {...change,kind,slug,title:String(entry?.title||slug)}
 }

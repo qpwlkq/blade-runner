@@ -10,7 +10,7 @@
 .lab-browse a .icon{width:24px;height:24px}
 #lab-count{font-family:var(--mono);font-size:13px;white-space:nowrap}
 .lab-pane.mode-html{height:calc(100svh - var(--head) - var(--foot) - env(safe-area-inset-bottom) - env(safe-area-inset-top));min-height:350px}
-.mode-html iframe{width:100%;height:100%;border:0;display:block}
+.mode-html iframe{width:100%;height:100%;border:0;display:block;background:#08090b}
 .lab-description{display:flex;flex-direction:column;justify-content:center;min-height:inherit;height:100%;margin-inline:var(--gutter);padding:36px 0}
 .lab-description h1{font:500 clamp(40px,5vw,76px)/1.26 var(--serif);overflow-wrap:anywhere}
 .lab-description p{font-size:18px;line-height:1.8;max-width:38em;margin:24px 0 32px;overflow-wrap:anywhere}

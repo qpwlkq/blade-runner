@@ -1,6 +1,9 @@
 // An imported document runs in a sandbox without access to the editor or site storage.
 const policy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'"
 const sources=window.LabSources=new Map()
+// In a new sandbox, the child can receive its viewport after parsing and
+// never get a native resize event. Give responsive imports one layout pass.
+const firstLayout='<script>addEventListener("DOMContentLoaded",()=>{requestAnimationFrame(function measure(){if(!innerWidth||!innerHeight)return requestAnimationFrame(measure);dispatchEvent(new Event("resize"))})},{once:true})<\/script>'
 function read(file,base){
  if(sources.has(file))return Promise.resolve(sources.get(file))
  return new Promise((resolve,reject)=>{
@@ -12,7 +15,7 @@ function read(file,base){
  })
 }
 export function mount(host,{entry,icon,base=''}){
- let cancelled=false
+ let cancelled=false,observer,tick
  function description(text){
    host.innerHTML='<div class="lab-description"><h1></h1><p></p></div>'
    host.querySelector('h1').textContent=entry.title
@@ -36,9 +39,19 @@ export function mount(host,{entry,icon,base=''}){
     frame.title=entry.title
     frame.setAttribute('sandbox','allow-scripts')
     frame.setAttribute('referrerpolicy','no-referrer')
-    frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}</style>'+source
     host.replaceChildren(frame)
+    // Never run the import while its surface is hidden or still being attached.
+    observer=new ResizeObserver(()=>{
+      if(tick||!frame.clientWidth||!frame.clientHeight)return
+      tick=requestAnimationFrame(()=>{
+        tick=0
+        if(cancelled||!frame.clientWidth||!frame.clientHeight)return
+        observer.disconnect()
+        frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}</style>'+firstLayout+source
+      })
+    })
+    observer.observe(frame)
    }).catch(()=>{if(!cancelled)description('实验文件无法载入，请刷新页面重试。')})
  }else description('请先在写作台选择一个独立网页。')
- return {destroy(){cancelled=true;host.replaceChildren()}}
+ return {destroy(){cancelled=true;observer?.disconnect();cancelAnimationFrame(tick);host.replaceChildren()}}
 }

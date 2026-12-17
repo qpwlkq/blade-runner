@@ -241,7 +241,12 @@ const render=gpu()||software()
 let space=false
 let paused=matchMedia('(prefers-reduced-motion:reduce)').matches,time=0,last=0,raf=0,prevPath=-1
 function resize(){
- W=max(innerWidth,1);H=max(innerHeight,1);D=min(2,devicePixelRatio||1,2600/W,2100/H)
+ // A sandbox may start at 0 × 0 and receive its real size without a window resize.
+ const w=view.clientWidth,h=view.clientHeight
+ if(!w||!h)return
+ const d=min(2,devicePixelRatio||1,2600/w,2100/h)
+ if(w===W&&h===H&&d===D)return
+ W=w;H=h;D=d
  phone=W/H<=1.2
  X=phone?W*.5:W*.661;Y=phone?H*.526:H*.485
  R=phone?min(W*.525,H*.61):min(.34*W,.73*H)
@@ -312,7 +317,7 @@ function paint(ms){
  setLabel(holding?'引力聚拢':release<2?'潮汐扩散':paused?'暂停环绕':'自由环绕')
  if(!paused||holding||release<2.85)schedule()
 }
-function schedule(){if(!raf&&!document.hidden)raf=requestAnimationFrame(paint)}
+function schedule(){if(W&&H&&!raf&&!document.hidden)raf=requestAnimationFrame(paint)}
 function point(e){
  goalX=(e.clientX-X)/R;goalY=(e.clientY-Y)/R
 }
@@ -345,7 +350,8 @@ function control(){
 button.onclick=()=>{paused=!paused;control();schedule()}
 document.onvisibilitychange=()=>{if(document.hidden){lift();cancelAnimationFrame(raf);raf=0}else schedule()}
 window.addEventListener('resize',resize)
-control();resize()
+if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(view)
+control();requestAnimationFrame(resize)
 })()
 </script>
 </html>

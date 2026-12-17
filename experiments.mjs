@@ -119,6 +119,10 @@ function write(file,bytes){
  try{fs.writeFileSync(temp,bytes,{flag:'wx'});fs.renameSync(temp,file)}
  finally{fs.rmSync(temp,{force:true})}
 }
+// Bind both public shells to the exact catalog generated for this build.
+export function catalogVersion(){
+ return hash(fs.readFileSync(path.join(site,'catalog.js'))).slice(0,16)
+}
 export function generateLabs(entries=experiments()){
  directory(site)
  const published=entries.filter(x=>!x.draft)

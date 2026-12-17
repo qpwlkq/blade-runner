@@ -69,6 +69,20 @@
  .lab-row .lab-caption{font-size:16px}
 }
 
+/* Reserve room for four rows below the feature without reducing tap targets on phones. */
+@media(min-height:611px) and (orientation:landscape),(min-width:901px) and (orientation:portrait){
+ .lab-links:has(>:nth-child(5)) .lab-row{min-height:clamp(55px,8.25dvh,106px)}
+}
+@media(max-width:900px) and (orientation:portrait){
+ .lab-links:has(>:nth-child(5)) .lab-feature{height:11.8dvh}
+}
+@media(max-height:700px) and (orientation:portrait){
+ .lab-links:has(>:nth-child(5)) .lab-feature{height:10.5dvh}
+}
+@media(max-height:610px) and (orientation:landscape){
+ .lab-links:has(>:nth-child(5)) .lab-feature{height:17dvh}
+}
+
 /* Keep the site's header and sound control in place inside an experiment. */
 [data-page=experiment]{--head:var(--header);--foot:clamp(60px,8.7vh,86px)}
 [data-page=experiment] #page{

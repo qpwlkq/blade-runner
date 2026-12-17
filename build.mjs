@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import {generateSite} from './library.mjs'
+import {generateLabs,catalogVersion} from './experiments.mjs'
 import {build} from 'esbuild'
 
 const plates=process.argv.includes('--plates')
@@ -20,7 +21,9 @@ const built=await build({
 const js=built.outputFiles.find(f=>f.path.endsWith('.js')).text
 const css=built.outputFiles.find(f=>f.path.endsWith('.css'))?.text||''
 const license=['three','@tabler/icons'].map(pkg=>pkg+'\n'+txt('node_modules/'+pkg+'/LICENSE')).join('\n\n')
+if(!plates)console.log('生成实验室，含',generateLabs(),'项自建实验。')
 const page=txt('src/site.html')
+  .replace('LAB_REVISION',plates?'preview':catalogVersion())
   .replaceAll('SITE_TITLE','亮着的窗').replaceAll('THEME','night').replaceAll('SITE_COLOR','#050506')
   .replace('/*css*/',()=>css+'\n'+txt('src/site.css')+'\n'+txt('src/house.css')+'\n'+['collection','rooms','exhibits','book','card','cinema','movie','software','prose','laboratory'].map(k=>txt('src/'+k+'.css')).join('\n'))
   .replace('/*js*/',()=>js.replaceAll('</script','<\\/script'))
@@ -31,8 +34,4 @@ if(!plates)console.log('已生成',generateSite(),'份 Markdown 内容')
 fs.writeFileSync(filename,page)
 console.log(filename,Buffer.byteLength(page))
 
-if(!plates){
- await import('./build-lab.mjs')
- const {generateLabs}=await import('./experiments.mjs')
- console.log('生成实验室，含',generateLabs(),'项自建实验。')
-}
+if(!plates)await import('./build-lab.mjs')

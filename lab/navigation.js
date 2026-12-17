@@ -15,10 +15,8 @@ const rail=`<div class="lab-rail">
   <div class="lab-now"><em hidden>草稿</em><span></span></div>
   <div class="lab-browse"><a id="back-lab" aria-label="上一个实验"></a><span id="lab-count"></span><a id="next-lab" aria-label="下一个实验"></a></div>
 </div>`
-const custom=Array.isArray(window.Experiments)?window.Experiments:[]
 const cabinet={kind:'bench',slug:'bench',title:'柜中实验',description:'碰一碰日心仪、水母和画摆。'}
-const published=custom.filter(e=>!e.draft)
-const entries=[...published,cabinet,...custom.filter(e=>e.draft)]
+const order=list=>[...list.filter(e=>!e.draft),cabinet,...list.filter(e=>e.draft)]
 const pad=n=>String(n).padStart(2,'0')
 const q=s=>document.querySelector(s)
 
@@ -28,7 +26,54 @@ export function createLab({icon,cue,standalone=false}){
  const roomURL=standalone?'../index.html#lab':'#lab'
  const url=e=>(standalone?'#':'#lab/')+e.slug
  const cover=e=>e===cabinet?instruments:e.kind==='story'?(e.rounds?.length>1?city:sunset):stars
+ let entries=order(Array.isArray(window.Experiments)?window.Experiments:[])
  const find=slug=>entries.find(e=>e.slug===slug)
+
+ // An open tab can outlive a deployment. Recheck lists in the background,
+ // and resolve missing deep links before falling back to a different page.
+ let pending,visit=0
+ async function latest(){
+   const controller=new AbortController()
+   const timer=setTimeout(()=>controller.abort(),10000)
+   try{
+     const path=standalone?'catalog.js':'./lab/catalog.js'
+     const response=await fetch(path+'?refresh='+Date.now(),{cache:'no-store',signal:controller.signal})
+     if(!response.ok)return null
+     // Read the JSON payload written by pack() without executing a fetched script.
+     const match=(await response.text()).match(/^window\.Experiments = (\[.*\]);\s*$/s)
+     const list=match&&JSON.parse(match[1])
+     return Array.isArray(list)&&list.every(e=>e&&typeof e.slug==='string')?list:null
+   }catch{return null}
+   finally{clearTimeout(timer)}
+ }
+ function listen(render,notice){
+   function navigate(resuming=false){
+     const ticket=++visit,hash=location.hash
+     const [space,slug]=standalone?['lab',hash.slice(1).split('/')[0]]:hash.slice(1).split('/')
+     const listing=slug==='catalog'||(!standalone&&!slug)
+     const lookup=space==='lab'&&slug&&!listing&&!find(slug)&&!['wind','flight'].includes(slug)
+     if(!resuming&&!lookup)render()
+     if(space!=='lab'||(!listing&&!lookup))return
+     if(location.protocol==='file:'){
+       if(lookup)render()
+       return
+     }
+     if(!pending)pending=latest().finally(()=>{pending=null})
+     pending.then(list=>{
+       if(visit!==ticket||location.hash!==hash)return
+       const changed=list&&JSON.stringify(list)!==JSON.stringify(window.Experiments)
+       if(changed){
+         window.Experiments=list
+         entries=order(list)
+       }
+       if(lookup||changed)render(true)
+       if(lookup&&!find(slug))notice(list?'这个实验尚未公开或已下架':'实验目录加载失败，请稍后重试')
+     })
+   }
+   window.addEventListener('hashchange',()=>navigate())
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigate(true)})
+   navigate()
+ }
  function catalog(){
    const items=entries.map(entry=>{
      const {title,description,draft,kind}=entry
@@ -89,5 +134,5 @@ export function createLab({icon,cue,standalone=false}){
      destroy(){document.removeEventListener('visibilitychange',sync);view.destroy()}
    }
  }
- return {room,mount,find,catalog,first:entries[0]}
+ return {room,mount,find,catalog,listen,get first(){return entries[0]}}
 }

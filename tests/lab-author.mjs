@@ -16,7 +16,8 @@ try{
  assert.throws(()=>service.saveExperiment({...test,years:[2050,2030]}),/年份/)
  assert.throws(()=>service.saveExperiment({kind:'link',url:'javascript:alert(1)',title:'坏链接',draft:false}),/HTTPS/)
  const catalog=()=>fs.readFileSync(temp+'/public/lab/catalog.js','utf8')
- assert.ok(!catalog().includes('测试草稿')&&!catalog().includes('最后一盏灯'))
+ assert.ok(!catalog().includes('测试草稿'))
+ const initialPieces=fs.readdirSync(temp+'/public/lab/').filter(x=>x.startsWith('piece-')).length
  proc=spawn(process.execPath,['manage.mjs'],{cwd:temp,env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']})
  const [txt]=await once(proc.stdout,'data'),base=String(txt).match(/http:\/\/127\.0\.0\.1:\d+/)[0]
  assert.equal((await fetch(base+'/api/experiments',{method:'POST',body:'{}'})).status,403)
@@ -26,7 +27,10 @@ try{
  const p=await b.newPage({viewport:{width:1360,height:810},reducedMotion:'reduce'})
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(4600)
  const q=s=>p.locator(s),click=s=>q(s).click(),fill=(s,v)=>q(s).fill(v)
- const editor=kind=>p.goto(base+'/experiments?new='+kind)
+ const editor=async kind=>{
+   await p.goto(base+'/experiments?new='+kind)
+   await p.waitForFunction(()=>!window.authoring.busy())
+ }
  const save=async()=>{
   const [r]=await Promise.all([p.waitForResponse(x=>x.request().method()==='POST'),click('#save')])
   const data=await r.json()
@@ -72,7 +76,7 @@ try{
  const imported=await save()
  const folder=temp+'/public/lab/'
  const publicFiles=()=>fs.readdirSync(folder).filter(x=>x.startsWith('piece-')).length
- assert.equal(publicFiles(),1)
+ assert.equal(publicFiles(),initialPieces+1)
  const staticURL=new URL('../'+folder+'index.html',import.meta.url).href
  await p.goto(staticURL+'#'+imported.slug)
  await p.frameLocator('iframe').locator('canvas[data-ready=yes]').waitFor()
@@ -85,7 +89,7 @@ try{
  await q('[data-answer="0"]').waitFor()
  assert.equal(await q('.future-title').innerText(),'半夜的纸飞机')
  service.saveExperiment({...imported,draft:true})
- assert.equal(publicFiles(),0)
+ assert.equal(publicFiles(),initialPieces)
  assert.ok(!catalog().includes(imported.title))
  assert.deepEqual(errors,[])
  console.log('Passed CLI, story editor, both branches, preview isolation, save, public files, HTML sandbox, links and draft cleanup')

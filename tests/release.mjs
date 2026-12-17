@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import {list} from '../library.mjs'
-import {experiments} from '../experiments.mjs'
+import {experiments,catalogVersion} from '../experiments.mjs'
 
 const root=fs.realpathSync('public')
 function asset(name){
@@ -36,7 +36,10 @@ for(const html of ['index.html','lab/index.html']){
  const markup=fs.readFileSync(asset(html),'utf8')
  for(const m of markup.matchAll(/<script src="([^"]+)"/g)){
    assert.ok(!m[1].startsWith('/'),'脚本路径必须适配项目子目录')
-   asset(path.join(path.dirname(html),m[1]))
+   const [file,query]=m[1].split('?')
+   const name=path.join(path.dirname(html),file)
+   if(name==='lab/catalog.js')assert.equal(query,'v='+catalogVersion(),'实验目录版本不匹配')
+   asset(name)
  }
  assert.doesNotMatch(markup,/__TOKEN__|<[^>]+id="study-switch"|file:\/\/\/Users\//)
 }

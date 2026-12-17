@@ -145,7 +145,7 @@ function connectPrint(){
     for(const c of $$('[data-paint]'))c.setAttribute('aria-pressed',String(b===c))
   }
 }
-function enter(){
+function enter(refresh=false){
   const rawId=location.hash.slice(1)
   const [space,slug,specimen]=rawId.split('/')
   const catalog=rawId==='lab/catalog'
@@ -157,7 +157,7 @@ function enter(){
   const key=experiment||catalog?'lab':keys.includes(id)?id:reading?'journal':card?'about':photoPage||artPage||film||shelf||project?'works':'home'
   const special=id==='cat'||id==='roof'
   const dest=experiment?'lab/'+experiment.slug:reading||photoPage||artPage||card||special||film||shelf||project?id:key
-  if(route===dest){
+  if(route===dest&&!refresh){
     if(experiment?.kind==='bench')activeView?.focus?.(specimen)
     return
   }
@@ -222,8 +222,8 @@ function showRoom(e){
   model?.spotlight?.(lit?id:null)
 }
 for(const ev of ['pointerover','pointerout','focusin','focusout'])document.addEventListener(ev,showRoom)
-window.addEventListener('hashchange',()=>{walk.stop();enter()})
+window.addEventListener('hashchange',()=>walk.stop())
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!document.fullscreenElement){walk.stop();location.hash=route===current?'home':current}
 })
-enter()
+lab.listen(enter,showNotice)

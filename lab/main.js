@@ -26,12 +26,12 @@ audio.onclick=async()=>{
  try{await sound.enable(enabled);if(enabled)sound.cue('open')}
  catch{enabled=false;soundLabel();notice('当前浏览器无法播放环境声')}
 }
-function navigate(){
+function navigate(refresh=false){
  const [slug,focus]=location.hash.slice(1).split('/')
  const catalog=slug==='catalog'
  const entry=catalog?null:lab.find(slug)||lab.first
  if(slug==='wind'||slug==='flight'){location.replace('../index.html#lab');return}
- if(entry===which){
+ if(entry===which&&!refresh){
    if(focus)view?.focus?.(focus)
    return
  }
@@ -57,6 +57,5 @@ window.addEventListener('keydown',e=>{
 })
 history.scrollRestoration='manual'
 soundLabel()
-window.addEventListener('hashchange',navigate)
 window.addEventListener('pagehide',e=>{if(!e.persisted)view?.destroy?.()})
-navigate()
+lab.listen(navigate,notice)

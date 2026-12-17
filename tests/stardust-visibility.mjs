@@ -1,8 +1,11 @@
 // DOM presence alone misses the regression where the central light fills a 1×1 bitmap.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
+import {publicFeeds} from '../scripts/directory.mjs'
 const base=process.env.SITE_URL||new URL('../public/index.html',import.meta.url).href
 const failures=[]
+const {labs}=publicFeeds()
+const neighbor=labs.find(e=>e.kind==='html'&&e.slug!=='stardust')
 
 async function inspect(page,frame,box){
  // Measure the composited screenshot. A WebGL canvas with preserveDrawingBuffer=false
@@ -40,9 +43,9 @@ async function check(width,height,touch){
   const click=selector=>touch?page.locator(selector).tap():page.locator(selector).click()
   for(const source of ['direct','switch']){
    if(source==='direct')await page.goto(base+'#lab/stardust')
-   else{
-    await page.goto(base+'#lab/event-horizon')
-    await page.frameLocator('iframe[title="视界来信"]').locator('h1').waitFor()
+   else if(neighbor){
+    await page.goto(base+'#lab/'+neighbor.slug)
+    await page.frameLocator('#lab-stage iframe').locator('meta[http-equiv="Content-Security-Policy"]').waitFor({state:'attached'})
     // Do not depend on publication order; future experiments can appear between these two.
     const next=page.locator('#next-lab')
     if(await next.getAttribute('href')==='#lab/stardust')await click('#next-lab')
@@ -50,8 +53,11 @@ async function check(width,height,touch){
      await click('#show-directory')
      await click('#directory-list a[href="#lab/stardust"]')
     }
+   }else{
+    await page.goto(base+'#lab/catalog')
+    await click('#directory-list a[href="#lab/stardust"]')
    }
-   const iframe=page.locator('iframe[title="潮汐星环"]')
+   const iframe=page.locator('#lab-stage iframe')
    const frame=iframe.contentFrame()
    await frame.locator('#wave[d]').waitFor({state:'attached'})
    await frame.locator('main').evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
@@ -80,6 +86,8 @@ async function check(width,height,touch){
   }
  }finally{await browser.close()}
 }
-await check(1360,810,false)
-await check(390,844,true)
+if(labs.some(e=>e.slug==='stardust'&&e.kind==='html')){
+ await check(1360,810,false)
+ await check(390,844,true)
+}else console.log('Stardust is not published in this build')
 assert.deepEqual(failures,[])

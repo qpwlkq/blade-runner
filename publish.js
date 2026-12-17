@@ -24,6 +24,7 @@
       <p id="publish-note"></p>
       <div class="pub-links">
         <a href="/release/" target="_blank" rel="noopener" id="publish-preview">预览整站 ↗</a>
+        <a href="/release/directory.html" target="_blank" rel="noopener" id="publish-directory">预览目录 ↗</a>
         <a target="_blank" rel="noopener" id="publish-log">查看部署记录 ↗</a>
         <button type="button" id="publish-history" hidden>上次发布</button>
         <button type="button" id="publish-refresh">重新检查</button>
@@ -143,6 +144,9 @@
     el('note').hidden = !notes.length
     el('note').textContent = notes.join(' ')
     el('preview').hidden = !(state === 'built' || ready)
+    el('directory').hidden = el('preview').hidden && !live
+    el('directory').href = live ? website+'directory.html' : '/release/directory.html'
+    el('directory').textContent = live ? '查看全站目录 ↗' : '预览目录 ↗'
     el('history').hidden = true
     el('log').hidden = !run || state === 'publishing'
     el('log').href = result.url?.startsWith(actions+'/') ? result.url : actions

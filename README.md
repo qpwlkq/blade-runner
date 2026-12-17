@@ -1,6 +1,6 @@
 # 亮着的窗 · Winston Qin
 
-[打开网站](https://qpwlkq.github.io/blade-runner/) · [作品](https://qpwlkq.github.io/blade-runner/#works) · [实验室](https://qpwlkq.github.io/blade-runner/#lab) · [文章](https://qpwlkq.github.io/blade-runner/#journal) · [关于我](https://qpwlkq.github.io/blade-runner/#about)
+[打开网站](https://qpwlkq.github.io/blade-runner/) · [全站目录](https://qpwlkq.github.io/blade-runner/directory.html) · [作品](https://qpwlkq.github.io/blade-runner/#works) · [实验室](https://qpwlkq.github.io/blade-runner/#lab) · [文章](https://qpwlkq.github.io/blade-runner/#journal) · [关于我](https://qpwlkq.github.io/blade-runner/#about)
 
 这是一座用 Three.js 搭建的楼。来访的人可以点亮着的窗进入房间，也可以直接用顶部导航。建筑随本地时间变化，每天有不同的天气。整个访客站点由静态文件组成，写作台只在本机运行。
 
@@ -8,10 +8,12 @@
 
 1. 从 Mac 的 Spotlight 搜索并打开「亮着的窗写作台」。菜单栏的窗户图标可重新打开或退出。应用运行时一般可以直接访问 [本机写作台](http://127.0.0.1:43210/)，端口如有变化，以菜单显示为准。新电脑请先看 [Mac 应用安装说明](scripts/mac-studio/README.md)。
 2. 点「新建」，选「文章」，填标题并写 Markdown。用图片按钮选插图，或在正文中直接粘贴一张截图。按 ⌘S 或 Ctrl+S 保存。先勾选「草稿」，点「预览文章」核对排版。
-3. 写完后取消勾选「草稿」。点右下角「发布网站」，有未保存的修改时点「保存并检查」。核对本次全站新增、更新和撤下的内容。点条目旁的「预览」或「预览整站」查看不含草稿的访客版。检查、预览和关闭面板都不会上传内容。
+3. 写完后取消勾选「草稿」。点右下角「发布网站」，有未保存的修改时点「保存并检查」。核对本次全站新增、更新和撤下的内容。点「预览目录」核对完整清单，点条目旁的「预览」或「预览整站」检查不含草稿的访客版。检查、预览和关闭面板都不会上传内容。
 4. 点「确认发布」。如果清单全部为撤下操作，按钮会显示「确认撤下」。同步期间请保持应用运行，可以关闭面板继续编辑。点「查看进度」回到面板，显示「网站已上线」后可打开内容、复制链接分享。之后也能从发布面板查看「上次发布」。网络不稳定时可在面板更新进度，或查看 [部署记录](https://github.com/qpwlkq/blade-runner/actions/workflows/pages.yml)。
 
 **只想留在本机**　勾选「草稿」后保存。文章和实验的单独预览可以查看草稿。公开过的内容重新勾选草稿后，下次发布会列为撤下。草稿在本机保存，请单独备份。
+
+**文内目录**　有两个或更多独立章节标题时，阅读工具栏会自动出现「目录」。标题用 Markdown 的 `##`、`###` 等语法。点击章节名可以定位正文，按 Esc 收起目录。代码块和引用中的标题不会混入。
 
 **如果遇到问题**　预览后又改了内容，点「重新检查」并核对新清单。推送失败时检查网络和仓库权限，在面板里重新检查后重试。发布需要本机 Git 已获仓库推送权限。写作台只在本机运行，应用退出后不影响访客站点。
 
@@ -30,6 +32,8 @@ npm run deploy
 </details>
 
 ## 设计与数据流
+
+[内容与发布架构](docs/architecture.md) 记录了添加内容、稳定链接、预览、检查与故障排查的流程。所有列表和详情页从 `src/catalog.js` 获取同一份索引。首页右下方的「全站目录」通往独立静态页，即使主站脚本加载失败也能看到列表。
 
 | 空间 | 内容与交互 | 维护位置 |
 | --- | --- | --- |
@@ -131,10 +135,12 @@ draft: false
 **这是公开仓库。** 写作台的发布面板会列出所有待公开或撤下的内容。确认后会将这批变更推送到 `origin/main`。脚本只处理已发布文章和软件的源稿、引用的本地配图、实验源文件、影片清单以及清单中的媒体。新建稿件默认由 Git 忽略，发布脚本会添加符合条件的文件。不要用 `git add .` 代替这个流程，尤其是把已发布文章改回草稿时。
 
 - **撤稿**　勾选「草稿」后保存并重新发布。文件保留在本机，后续站点不再展示。已公开的旧提交、分支或他人保存的副本仍可能包含它。私密内容请一直保留为本机草稿，另行备份。
-- **修改程序或内置应用**　`src/`、`lab/` 和 `public/apps/` 的变更单独用 Git 提交。新建本地应用时请先提交其静态资源，再发布引用它的作品。构建生成的 `public/index.html`、`public/writing.js`、`public/note-images/`、`public/lab/` 无需手动提交。
+- **修改程序或内置应用**　`src/`、`lab/` 和 `public/apps/` 的变更单独用 Git 提交。新建本地应用时请先提交其静态资源，再发布引用它的作品。构建生成的 `public/index.html`、`public/directory.html`、`public/writing.js`、`public/note-images/`、`public/lab/` 无需手动提交。
 - **回退**　在干净的工作目录检查提交记录并备份本机稿件，使用 `git revert <提交号>` 创建反向提交，确认后推送 `main`，Pages 会重新构建。若推送失败已有本地提交，检查 `git status` 和 `git log` 后再同步，不要强推。
 - **备份**　本机稿件、未发布实验和媒体请单独备份。线上只保留已经发布的版本。
 
 ## 检查
+
+GitHub Actions 在上传 Pages 之前依次执行 `npm run build`、`npm run check:site` 和 `npm run test:release`。浏览器会遍历本次发布的所有目录项，验证直达链接、缓存更新、独立网页首次布局、星环画面与触摸响应，并在临时副本中模拟新增内容。检查失败时保留上一版网站。
 
 `npm run build && npm run check:site` 验证生成结果、公开清单和媒体文件。`npm run test:publish` 在隔离的本地 Git 仓库检查发布和撤稿。`npm run test:studio-publish` 用临时 Git 仓库和 Chrome 测试后台发布、失败重试、撤稿、草稿隔离和移动布局。`npm test` 与 `npm run test:labs` 使用本机 Chrome 和随仓库提供的示例内容，覆盖编辑、房间联动、实验、移动布局和静态回退。影片导入回归用 `node tests/ingest.mjs`，需要 FFmpeg 和 ffprobe。

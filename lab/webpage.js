@@ -1,3 +1,4 @@
+import {recoverExperiment} from '../src/runtime.js'
 // An imported document runs in a sandbox without access to the editor or site storage.
 const policy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'"
 const sources=window.LabSources=new Map()
@@ -9,8 +10,10 @@ function read(file,base){
  return new Promise((resolve,reject)=>{
   const script=document.createElement('script')
   script.src=base+file
-  script.onload=()=>{script.remove();sources.has(file)?resolve(sources.get(file)):reject()}
-  script.onerror=()=>{script.remove();reject()}
+  const fail=()=>{clearTimeout(timer);script.remove();reject()}
+  const timer=setTimeout(fail,25000)
+  script.onload=()=>{clearTimeout(timer);script.remove();sources.has(file)?resolve(sources.get(file)):reject()}
+  script.onerror=fail
   document.head.append(script)
  })
 }
@@ -32,26 +35,39 @@ export function mount(host,{entry,icon,base=''}){
     host.firstChild.append(open,origin)
    }
  }else if(entry.file){
-   description('正在打开实验…')
-   read(entry.file,base).then(source=>{
-    if(cancelled)return
-    const frame=document.createElement('iframe')
-    frame.title=entry.title
-    frame.setAttribute('sandbox','allow-scripts')
-    frame.setAttribute('referrerpolicy','no-referrer')
-    host.replaceChildren(frame)
-    // Never run the import while its surface is hidden or still being attached.
-    observer=new ResizeObserver(()=>{
-      if(tick||!frame.clientWidth||!frame.clientHeight)return
-      tick=requestAnimationFrame(()=>{
-        tick=0
-        if(cancelled||!frame.clientWidth||!frame.clientHeight)return
-        observer.disconnect()
-        frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}</style>'+firstLayout+source
+   function load(){
+     description('正在打开实验…')
+     read(entry.file,base).then(source=>{
+      if(cancelled)return
+      const frame=document.createElement('iframe')
+      frame.title=entry.title
+      frame.setAttribute('sandbox','allow-scripts')
+      frame.setAttribute('referrerpolicy','no-referrer')
+      host.replaceChildren(frame)
+      // Never run the import while its surface is hidden or still being attached.
+      observer=new ResizeObserver(()=>{
+        if(tick||!frame.clientWidth||!frame.clientHeight)return
+        tick=requestAnimationFrame(()=>{
+          tick=0
+          if(cancelled||!frame.clientWidth||!frame.clientHeight)return
+          observer.disconnect()
+          frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}</style>'+firstLayout+source
+        })
       })
-    })
-    observer.observe(frame)
-   }).catch(()=>{if(!cancelled)description('实验文件无法载入，请刷新页面重试。')})
+      observer.observe(frame)
+     }).catch(async()=>{
+       if(cancelled)return
+       const restored=await recoverExperiment(entry)
+       if(restored||cancelled)return
+       description('实验暂时无法载入，可以重试或返回全部实验。')
+       const retry=document.createElement('button')
+       retry.textContent='重新载入'
+       retry.type='button'
+       retry.onclick=load
+       host.firstChild.append(retry)
+     })
+   }
+   load()
  }else description('请先在写作台选择一个独立网页。')
  return {destroy(){cancelled=true;observer?.disconnect();cancelAnimationFrame(tick);host.replaceChildren()}}
 }

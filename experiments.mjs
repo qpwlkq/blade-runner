@@ -149,15 +149,17 @@ function write(file,bytes){
 export function catalogVersion(){
  return hash(fs.readFileSync(path.join(site,'catalog.js'))).slice(0,16)
 }
+export function labAssets(entries=experiments()){
+ return pack(entries.filter(x=>!x.draft))
+}
 export function generateLabs(entries=experiments()){
  directory(site)
- const published=entries.filter(x=>!x.draft)
- const files=pack(published)
+ const files=labAssets(entries)
  for(const [file,data] of files)write(path.join(site,file),data)
  for(const file of fs.readdirSync(site)){
   if((/^piece-[\da-f]{24}\.js$/.test(file)||coverPattern.test(file))&&!files.has(file))fs.unlinkSync(path.join(site,file))
  }
- return published.length
+ return entries.filter(x=>!x.draft).length
 }
 export function saveExperiment(input,requested){
  const values=parse(input)

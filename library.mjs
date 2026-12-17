@@ -46,7 +46,8 @@ function open(raw,slug){
  check(!doc.errors.length&&doc.contents?.items,'请检查 Markdown 文件顶部的 YAML。')
  const data=doc.toJS({maxAliasCount:10})
  const entry=clean({...data,body:match[2].replace(/^\n/,'')},slug)
- return {entry:{...entry,revision:hash(raw)},doc}
+ const createdAt=Number.isSafeInteger(data.createdAt)?data.createdAt:0
+ return {entry:{...entry,createdAt,revision:hash(raw)},doc}
 }
 function encode(e,doc){
  const data={}
@@ -57,6 +58,7 @@ function encode(e,doc){
    if(v!==''||k==='draft'||template.includes(k)){data[k]=v;doc?.set(k,v)}
    else doc?.delete(k)
  }
+ if(!doc)data.createdAt=Date.now()
  const meta=doc?doc.toString({lineWidth:0}):stringify(data,{lineWidth:0})
  return '---\n'+meta+'---\n\n'+e.body+(e.body?'\n':'')
 }
@@ -69,12 +71,16 @@ function read(slug){
  try{return open(fs.readFileSync(checkedFile(source,file),'utf8'),slug)}
  catch(err){throw new ContentError(slug+'/index.md　'+err.message)}
 }
+// A checkout changes file mtimes. Older Markdown without a timestamp has a
+// deterministic, locale-independent tie-breaker that requires no migration.
+function order(a,b){
+ return b.date.localeCompare(a.date)||b.createdAt-a.createdAt||(a.slug<b.slug?-1:a.slug>b.slug?1:0)
+}
 export function list(){
  if(!fs.existsSync(source))return []
- return fs.readdirSync(source,{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('.')&&fs.existsSync(path.join(source,d.name,'index.md'))).map(d=>{
-   const {entry}=read(d.name)
-   return [entry,fs.statSync(path.join(source,d.name,'index.md')).mtimeMs]
- }).sort(([a,x],[b,y])=>b.date.localeCompare(a.date)||y-x).map(t=>t[0])
+ return fs.readdirSync(source,{withFileTypes:true})
+  .filter(d=>d.isDirectory()&&!d.name.startsWith('.')&&fs.existsSync(path.join(source,d.name,'index.md')))
+  .map(d=>read(d.name).entry).sort(order)
 }
 function nameFor(title){
  const latin=title.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)
@@ -102,7 +108,7 @@ function generate(entries,{preview=false,sources}={}){
  const chosen=entries.filter(e=>preview||!e.draft)
  const files=new Map(),visible=chosen.filter(e=>!e.draft)
  const output=chosen.map(e=>{
-  const {slug,type,draft,related,body,revision,...fields}=e
+  const {slug,type,draft,related,body,revision,createdAt,...fields}=e
   try{
    if(related&&type==='post'){
      const target=(draft?chosen:visible).find(t=>t.slug===related&&t.type!=='post')
@@ -146,6 +152,7 @@ export function publishedWritingFiles(){
  return sources
 }
 export function localPreview(){return generate(list(),{preview:true}).script}
+export function writingAssets(entries=list()){return generate(entries)}
 function publishBuilt({script,files}){
  const images=path.join(site,'note-images')
  fs.mkdirSync(images,{recursive:true})
@@ -161,7 +168,7 @@ function publishBuilt({script,files}){
 }
 export function generateSite(){
  const all=list()
- publishBuilt(generate(all))
+ publishBuilt(writingAssets(all))
  return all.filter(e=>!e.draft).length
 }
 export function saveEntry(input,requested){
@@ -175,7 +182,7 @@ export function saveEntry(input,requested){
  else check(!fs.existsSync(dir),'目录已存在，请换个名称。')
  const raw=encode(e,previous?.doc)
  const entry=open(raw,slug).entry
- const entries=[entry,...list().filter(x=>x.slug!==slug)].sort((a,b)=>b.date.localeCompare(a.date))
+ const entries=[entry,...list().filter(x=>x.slug!==slug)].sort(order)
  const pending=new Map(),created=[]
  function attach(name,encoded){
    check(typeof encoded==='string'&&encoded.startsWith('data:image/webp;base64,'),'封面和插图请使用 WebP。')

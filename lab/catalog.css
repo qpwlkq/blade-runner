@@ -14,7 +14,7 @@
 .lab-description{display:flex;flex-direction:column;justify-content:center;min-height:inherit;height:100%;margin-inline:var(--gutter);padding:36px 0}
 .lab-description h1{font:500 clamp(40px,5vw,76px)/1.26 var(--serif);overflow-wrap:anywhere}
 .lab-description p{font-size:18px;line-height:1.8;max-width:38em;margin:24px 0 32px;overflow-wrap:anywhere}
-.lab-description a{font-size:18px;color:var(--accent);display:flex;align-items:center;gap:14px;width:fit-content;min-height:44px}
+.lab-description a,.lab-description button{font-size:18px;color:var(--accent);display:flex;align-items:center;gap:14px;width:fit-content;min-height:44px}
 .lab-description small{color:var(--dim);margin-top:10px;overflow-wrap:anywhere}
 @media(max-width:760px){
  .lab-rail{padding-inline:var(--gutter);gap:12px}

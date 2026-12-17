@@ -1,6 +1,7 @@
+import {listen} from '../src/runtime.js'
 import './base/app.css'
 import '../src/collection.css'
-import {attachCollection} from '../src/collection.js'
+import {activeFilter,attachCollection} from '../src/collection.js'
 import {createSound} from './base/ambience.js'
 import {createLab} from './navigation.js'
 
@@ -28,7 +29,7 @@ audio.onclick=async()=>{
 }
 function navigate(refresh=false){
  const [slug,focus]=location.hash.slice(1).split('/')
- const catalog=slug==='catalog'
+ const catalog=slug==='catalog'||Boolean(slug&&!lab.find(slug))
  const entry=catalog?null:lab.find(slug)||lab.first
  if(slug==='wind'||slug==='flight'){location.replace('../index.html#lab');return}
  if(entry===which&&!refresh){
@@ -36,6 +37,9 @@ function navigate(refresh=false){
    return
  }
  const last=which
+ const updating=refresh&&catalog&&last===null
+ const scroll=updating?window.scrollY:0
+ const filter=updating?activeFilter():undefined
  view?.destroy()
  view=null
  which=entry
@@ -44,13 +48,13 @@ function navigate(refresh=false){
  if(catalog){
    document.title='全部实验 · 亮着的窗'
    stage.innerHTML=lab.catalog()
-   attachCollection()
+   attachCollection({filter})
  }else{
    document.title=entry.title+' · 实验室 · 亮着的窗'
    view=lab.mount(entry,focus,reduced.matches)
  }
- if(last!==undefined){sound.cue('open');stage.focus({preventScroll:true})}
- window.scrollTo(0,0)
+ if(last!==undefined&&!updating){sound.cue('open');stage.focus({preventScroll:true})}
+ window.scrollTo(0,scroll)
 }
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&location.hash==='#catalog')location.href='../index.html#lab'
@@ -58,4 +62,4 @@ window.addEventListener('keydown',e=>{
 history.scrollRestoration='manual'
 soundLabel()
 window.addEventListener('pagehide',e=>{if(!e.persisted)view?.destroy?.()})
-lab.listen(navigate,notice)
+listen(navigate,notice,true)

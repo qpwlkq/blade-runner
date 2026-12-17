@@ -1,9 +1,9 @@
 import './discovery.js'
-import {applications} from './authored.js'
+import {listen,site,storyFor} from './runtime.js'
 import {software} from './software.js'
 import {movie,attachMovie} from './movie.js'
-import {attachCollection} from './collection.js'
-import {films,collection,gallery,study,attachGallery,attachStudy,remember,names} from './rooms.js'
+import {activeFilter,attachCollection} from './collection.js'
+import {collection,gallery,study,attachGallery,attachStudy,remember} from './rooms.js'
 import {journal,essay,attachJournal,attachEssay} from './book.js'
 import {createLab} from '../lab/navigation.js'
 import {exhibit,attachExhibit} from './exhibits.js'
@@ -13,7 +13,6 @@ import {mount} from './tower.js'
 import {mountStillSky} from './sky.js'
 import {printScene as art} from './print.js'
 import {createSound} from './ambience.js'
-import {stories,storyFor} from './entries.js'
 const icon = ART_ICONS, stills=STILLS
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s)
 const host=$('#scene'), page=$('#page'), notice=$('#notice')
@@ -146,12 +145,15 @@ function connectPrint(){
   }
 }
 function enter(refresh=false){
+  const {applications,films,posts:stories,routes}=site
   const rawId=location.hash.slice(1)
   const [space,slug,specimen]=rawId.split('/')
   const catalog=rawId==='lab/catalog'
   const experiment=space==='lab'&&slug&&!catalog?lab.find(slug):null
-  const n=stories.findIndex(s=>s.id===rawId||'post/'+s.id===rawId)
-  const id=space==='lab'&&!experiment&&!catalog?'lab':n>=0?stories[n].id:rawId
+  const n=stories.indexOf(routes.get(rawId))
+  const missing=slug&&!routes.has(rawId)
+  const id=space==='lab'&&!experiment&&!catalog?'lab':n>=0?stories[n].id:
+    missing&&space==='post'?'journal':missing&&(space==='work'||space==='film')?'collection':rawId
   const reading=n>=0, photoPage=id==='print',artPage=id==='tide'||id==='seed',card=id==='postcard'
   const project=applications.get(id),film=films.get(id), shelf=id==='collection'||catalog
   const key=experiment||catalog?'lab':keys.includes(id)?id:reading?'journal':card?'about':photoPage||artPage||film||shelf||project?'works':'home'
@@ -165,9 +167,12 @@ function enter(refresh=false){
   activeView=null
   remember(dest)
   const previous=route
+  const updating=refresh&&previous===dest
+  const scroll=updating?page.scrollTop:0
+  const filter=updating&&shelf?activeFilter():undefined
   current=key;route=dest
-  const titles={collection:'全部作品','lab/catalog':'全部实验',home:'首页',cat:'黑猫夜巡',roof:'屋顶星图',...names,postcard:'未来明信片'}
-  document.title=(experiment?experiment.title+' · 实验室':reading?stories[n].title:titles[route]||labels[key])+' · '+title
+  const titles={collection:'全部作品','lab/catalog':'全部实验',home:'首页',cat:'黑猫夜巡',roof:'屋顶星图',postcard:'未来明信片'}
+  document.title=(experiment?experiment.title+' · 实验室':reading?stories[n].title:routes.get(route)?.title||titles[route]||labels[key])+' · '+title
   const focus=focusIDs[key]
   const hide=!!(experiment||reading||photoPage||artPage||card||film||shelf||project)
   $('#sound').hidden=!!film
@@ -189,16 +194,18 @@ function enter(refresh=false){
   $('footer').hidden=hide
   $('#motion').hidden=hide||flat
   $('#reset').hidden=hide||flat||focus!==null||dest==='cat'
+  $('#site-directory').hidden=route!=='home'
+  $('#site-directory').innerHTML=icon['layout-grid']+'全站目录'
   $('#hint').textContent=flat?(focus===null?'静态预览，点窗进入':'静态预览'):focus===null?'拖动楼体，点窗进入':''
   const next=$('#next')
   next.hidden=route==='home'
   next.href=route==='cat'?'#roof':route==='roof'?'#cat':'#home'
   next.innerHTML=(route==='cat'?'上天台':route==='roof'?'跟着猫走':'回首页')+icon['arrow-narrow-right']
-  const ctx={model,flat,icon,stills,motion,notice:showNotice}
+  const ctx={model,flat,icon,stills,motion,notice:showNotice,filter}
   const sections={home,collection,'lab/catalog':lab.catalog,works:gallery,lab:lab.room,about:study,journal,print:photo,postcard}
   const attach={collection:attachCollection,'lab/catalog':attachCollection,works:attachGallery,about:attachStudy,journal:attachJournal,print:connectPrint,postcard:attachCard}
   page.innerHTML=experiment?'<div id="lab-stage" tabindex="-1"></div><div id="rail"></div>':project?software(project,ctx):film?movie(film,ctx):reading?essay(stories[n],ctx):artPage?exhibit(route,icon):sections[special?'home':route](ctx)
-  page.scrollTop=0
+  if(!updating)page.scrollTop=0
   walk.ready(route,flat)
   activeView=experiment?lab.mount(experiment,specimen,!motion):film?attachMovie(film,ctx):reading?attachEssay(stories[n],ctx):artPage?attachExhibit(route,ctx):attach[route]?.(ctx)
   if(experiment){
@@ -206,7 +213,8 @@ function enter(refresh=false){
     label.id='title'
     $('#lab-stage').setAttribute('aria-labelledby','title')
   }
-  if(previous){
+  if(updating)page.scrollTop=scroll
+  else if(previous){
     if(!film)sound.cue('open')
     $(experiment?'#lab-stage':'#title')?.focus({preventScroll:true})
   }
@@ -226,4 +234,4 @@ window.addEventListener('hashchange',()=>walk.stop())
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!document.fullscreenElement){walk.stop();location.hash=route===current?'home':current}
 })
-lab.listen(enter,showNotice)
+listen(enter,showNotice)

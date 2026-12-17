@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run check:site
+      - name: Check directories, old links and rendered experiments in Chrome
+        run: npm run test:release
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

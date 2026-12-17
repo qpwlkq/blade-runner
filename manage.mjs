@@ -33,7 +33,7 @@ function send(res, status, value) {
   res.end(JSON.stringify(value))
 }
 
-function staticContent(req, res, location) {
+async function staticContent(req, res, location) {
   if(location==='/publish.js'||location==='/publish.css'){
     const file=path.join(base,location.slice(1))
     if(fs.realpathSync(file)!==file)throw new Problem('无法读取项目以外的文件。',403)
@@ -42,6 +42,15 @@ function staticContent(req, res, location) {
     return res.end(data)
   }
   if(location==='/api/experiments')return send(res,200,{entries:experiments()})
+  if(location==='/site/directory.html'){
+    const {directoryHTML,readFeed}=await import('./scripts/directory.mjs')
+    const html=directoryHTML({
+      writing:readFeed('writing',localPreview()),films:readFeed('films',fs.readFileSync(catalog,'utf8')),
+      labs:readFeed('labs',previewAsset('catalog.js'))
+    },{preview:true})
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
+    return res.end(html)
+  }
   if(/^\/site\/lab\/(?:catalog\.js|piece-[a-f0-9]{24}\.js|cover-[a-f0-9]{24}\.(?:webp|jpg))$/.test(location)){
     const data=previewAsset(path.basename(location))
     res.writeHead(200,{'Content-Type':location.endsWith('.js')?'text/javascript; charset=utf-8':location.endsWith('.jpg')?'image/jpeg':'image/webp'})
@@ -63,7 +72,7 @@ function staticContent(req, res, location) {
     return res.end()
   }
   // /site/ injects drafts above. /release/ reads the files generated for visitors.
-  const safe = /^\/(?:site|release)\/(?:index\.html|lab\/(?:index\.html|catalog\.js|piece-[a-f0-9]{24}\.js|cover-[a-f0-9]{24}\.(?:webp|jpg))|writing\.js|note-images\/[a-f0-9]{20}\.(?:png|jpe?g|webp|gif|avif)|films\.js|apps\/[a-zA-Z0-9_-]+\/(?:index\.html|cover\.webp)|films\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|webp|png|mp4))?$/
+  const safe = /^\/(?:site|release)\/(?:index\.html|directory\.html|lab\/(?:index\.html|catalog\.js|piece-[a-f0-9]{24}\.js|cover-[a-f0-9]{24}\.(?:webp|jpg))|writing\.js|note-images\/[a-f0-9]{20}\.(?:png|jpe?g|webp|gif|avif)|films\.js|apps\/[a-zA-Z0-9_-]+\/(?:index\.html|cover\.webp)|films\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|webp|png|mp4))?$/
   if (!safe.test(location)) throw new Problem('找不到文件。',404)
   const name=location.slice(location.indexOf('/',1)+1)||'index.html'
   const file = path.join(site,name)

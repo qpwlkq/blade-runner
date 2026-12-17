@@ -1,4 +1,4 @@
-import {storyFor} from './entries.js'
+import {storyFor} from './runtime.js'
 const {PI,sin,cos,sqrt,pow,min,max,floor}=Math, TAU=PI*2
 const clamp=(x,lo=-1,hi=1)=>min(hi,max(lo,x))
 function random(seed){

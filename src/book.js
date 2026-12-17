@@ -1,22 +1,23 @@
 import {safe} from './authored.js'
-import {stories} from './entries.js'
+import {site} from './runtime.js'
 import {index,pointTo} from './rooms.js'
 import {engrave} from './engrave.js'
-const sorted=stories.slice().sort((a,b)=>b.date.localeCompare(a.date))
+import {attachOutline} from './outline.js'
 const saved=new Set()
 let large=false,filter='全部',lastPick=''
 const key='lit-windows:reading:v1'
 try{
   const data=JSON.parse(localStorage.getItem(key))
-  for(const item of sorted)if(data?.saved?.includes(item.id))saved.add(item.id)
+  if(Array.isArray(data?.saved))for(const id of data.saved)if(typeof id==='string')saved.add(id)
   large=data?.large===true
 }catch{}
 function persist(){
   try{localStorage.setItem(key,JSON.stringify({saved:[...saved],large}));return true}catch{return false}
 }
-const q=s=>document.querySelector(s), filters=[...new Set(['全部',...sorted.map(s=>s.kind),'书签'])]
+const q=s=>document.querySelector(s)
 const matches=s=>filter==='全部'||filter===s.kind||filter==='书签'&&saved.has(s.id)
 function flip(){
+  const sorted=site.posts
   if(!sorted.length)return
   const pool=sorted.filter(s=>matches(s)&&s.id!==lastPick)
   const use=pool.length?pool:sorted.filter(matches)
@@ -24,15 +25,19 @@ function flip(){
   location.hash=lastPick
 }
 export function journal({icon}){
-  if(!sorted.length)return index(3,'文章')+'<h1 id="title" tabindex="-1">阅览室</h1><p class="empty-books">第一篇文章还在写作中。</p>'
+  const sorted=site.posts
+  const directory='<a class="directory-link" href="./directory.html">'+icon['layout-grid']+'全站目录</a>'
+  if(!sorted.length)return index(3,'文章')+'<h1 id="title" tabindex="-1">阅览室</h1><p class="empty-books">第一篇文章还在写作中。</p>'+directory
   if(!sorted.some(matches))filter='全部'
+  const filters=[...new Set(['全部',...sorted.map(s=>s.kind),'书签'])]
   return index(3,'文章')+'<div class="shelf"><h1 id="title" tabindex="-1">阅览室</h1>'+
     '<button class="back" id="random-page">'+icon['arrows-shuffle']+'随手翻一篇</button></div>'+
     '<div class="subjects" role="group" aria-label="按类别找文章">'+
     filters.map(v=>'<button data-subject="'+safe(v)+'">'+(v==='书签'?icon.bookmark:'')+safe(v)+'</button>').join('')+
-    '</div><div class="rows" aria-live="polite"></div>'
+    '</div><div class="rows" aria-live="polite"></div>'+directory
 }
 export function attachJournal(ctx){
+  const sorted=site.posts
   if(!sorted.length)return
   const {icon}=ctx
   const controls=[...document.querySelectorAll('[data-subject]')]
@@ -59,11 +64,14 @@ const leads={
   seedletter:['seed','打开《电子种子》'],tideletter:['tide','打开《引力潮汐》']
 }
 export function essay(s,{icon}){
+  const sorted=site.posts
   const other=sorted[(sorted.indexOf(s)+1)%sorted.length]
   const target=s.project?[s.project,'查看作品 · '+s.projectTitle]:leads[s.id]
  const go=target?'<a class="cta" href="#'+target[0]+'">'+safe(target[1])+icon['arrow-up-right']+'</a>':''
  const art=s.cover?'<img class="article-cover" src="'+safe(s.cover)+'" alt="">':'<canvas id="engraving" width="1000" height="625" aria-hidden="true"></canvas>'
  return '<div class="paper-nav"><a class="back" href="#journal">'+icon['arrow-narrow-left']+'阅览室</a>'+
+    '<button id="outline-toggle" type="button" aria-controls="outline" aria-expanded="false" hidden>'+icon['book-2']+'目录</button>'+
+    '<div id="outline" role="navigation" aria-label="文章目录" hidden></div>'+
     '<button aria-label="切换字号" title="切换字号" aria-pressed="'+large+'" id="font" class="tool">'+icon['letter-case']+'</button>'+
     '<button id="save-note" class="tool">'+icon.bookmark+'</button><i id="read-line"></i></div>'+
     '<div class="spread"><div class="cover-plate"><div class="plate-text"><div class="label">'+safe(s.kind)+'　/　'+safe(s.date)+'</div>'+
@@ -77,6 +85,7 @@ export function essay(s,{icon}){
 export function attachEssay(s,{notice}){
   lastPick=s.id
   const page=q('#page'),save=q('#save-note'),font=q('#font'),line=q('#read-line')
+  const detachOutline=attachOutline(page)
   const progress=()=>{
     const length=page.scrollHeight-page.clientHeight
     line.hidden=length<20
@@ -109,5 +118,5 @@ export function attachEssay(s,{notice}){
   ro.observe(q('.spread'))
   page.addEventListener('scroll',progress,{passive:true})
   progress()
-  return {destroy(){ro.disconnect();page.removeEventListener('scroll',progress)}}
+  return {destroy(){detachOutline();ro.disconnect();page.removeEventListener('scroll',progress)}}
 }

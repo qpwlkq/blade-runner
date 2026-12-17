@@ -24,6 +24,12 @@
 .essay .paper-nav .back{margin-right:auto}
 .essay .paper-nav button{margin:0}
 .essay #save-note{margin-right:-9px}
+#outline-toggle{display:flex;align-items:center;gap:.5em;min-height:44px;font-size:clamp(14px,1.1vw,19px);white-space:nowrap}
+#outline-toggle:hover,#outline-toggle[aria-expanded=true],#outline button:hover,#outline button:focus-visible{color:var(--tone)}
+#outline{position:absolute;top:100%;right:0;width:min(100%,27rem);max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;padding:0 1.4em .6em;border:1px solid var(--rule);background:#0c0c0e;box-shadow:0 24px 48px #0008}
+#outline button{display:block;width:100%;text-align:left;padding:.67em 0 .67em calc(var(--level)*1.4em);min-height:46px;font:500 clamp(16px,1.2vw,21px)/1.55 var(--serif);letter-spacing:.035em;overflow-wrap:anywhere}
+#outline button+button{border-top:1px solid #f6f2eb25}
+.essay article :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:calc(var(--rail) + 1em)}
 #read-line{position:absolute;height:2px;inset:auto 0 -1px;transform-origin:left;background:var(--tone)}
 .spread{display:grid;grid-template-columns:40% 51%;justify-content:space-between;max-width:var(--paper);margin:auto;padding-top:clamp(38px,7vh,132px);align-items:start}
 .essay article{width:100%;max-width:38em;margin:0;justify-self:end;font-size:clamp(17px,1.33vw,23px);padding-top:0}

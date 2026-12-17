@@ -1,37 +1,23 @@
 import {collectionPage,poster} from './collection.js'
-import {storyFor} from './entries.js'
-// The wall and the text are two ways to browse the same collection.
-// Films are read from an external catalogue so that adding a film does not
-// require rebuilding the application or creating a journal entry.
-export const films=new Map((Array.isArray(window.FILMS)?window.FILMS:[])
- .filter(f=>f&&/^[a-zA-Z0-9_-]+$/.test(f.id)&&typeof f.title==='string'&&f.src&&f.poster)
- .map(f=>['film/'+f.id,f]))
-import {applications} from './authored.js'
-const works=[
-  ...Array.from(applications,([id,app])=>({id,app,title:app.title,description:app.description,poster:app.cover,note:app.introId})),
-  ...Array.from(films,([id,item])=>({id,title:item.title,description:item.description||'',poster:item.poster,film:item})),
-  {id:'print',title:'记忆显影',description:'黑白照片里有一辆旧自行车。\n三个人记得三种颜色，你相信哪一种？',note:storyFor('memory')?.id},
-  {id:'tide',title:'引力潮汐',description:'如果月亮只有掌心那么大，\n你会把海水引向哪里？',note:storyFor('tideletter')?.id},
-  {id:'seed',title:'电子种子',description:'把一粒光埋进黑暗里。\n用指尖决定它开花的速度和姿态。',note:storyFor('seedletter')?.id}
-]
+import {site,storyFor} from './runtime.js'
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pad=n=>String(n).padStart(2,'0')
 function lengthOf(f){
   const t=Math.max(0,Math.round(f.duration)||0)
   return (t>=3600?Math.floor(t/3600)+':':'')+pad(Math.floor(t/60)%60)+':'+pad(t%60)
 }
-const butterfly=storyFor('butterfly')
-const objects=[
+function deskObjects(){
+ const butterfly=storyFor('butterfly')
+ return [
   ['butterfly','蝴蝶','我总在想，如果一台机器有了好奇心，它会问出什么样的问题？',butterfly?.id||'journal',butterfly?'读《'+safe(butterfly.title)+'》':'去阅览室'],
   ['device-laptop','电脑','有些问题我喜欢写成代码。比如，把一座城交给你，九十年后它会变成什么样？','lab','去实验室'],
   ['plant-2','绿植','想象一下，十年后这株绿植已经长到了窗外。那时的你，最想知道今天的什么事？','postcard','写一张未来明信片']
-]
-let selection=0,object=0
+ ]
+}
+let selected='',object=0
 const q=s=>document.querySelector(s)
-export const names=Object.fromEntries(works.map(w=>[w.id,w.title]))
 export function remember(id) {
-  const i=works.findIndex(w=>w.id===id)
-  if(i>=0)selection=i
+  if(site.works.some(w=>w.id===id))selected=id
 }
 export const index=(num,name)=>'<div class="room-index"><span>0'+num+'</span>'+name+'</div>'
 function artwork(w,ctx){
@@ -46,9 +32,10 @@ export function gallery({icon}){
 }
 export function collection(ctx){
   return collectionPage({icon:ctx.icon,noun:'作品',room:'暗房',back:'#works',listID:'prints',
-    filters:['影片','互动','软件'],items:works.map(w=>artwork(w,ctx))})
+    filters:['影片','互动','软件'],items:site.works.map(w=>artwork(w,ctx))})
 }
 export function study({icon}){
+  const objects=deskObjects()
   return index(4,'书房')+'<h1 id="title" tabindex="-1">Winston Qin</h1>'+
     '<p class="lead bio">我对 AI 和人类的未来充满好奇。<br>这栋楼里，住着一些我舍不得放下的问题。</p>'+
     '<div class="objects" role="group" aria-label="探索书房里的物件">'+objects.map(([symbol,name],i)=>
@@ -96,6 +83,8 @@ function wire(buttons,select){
   })
 }
 export function attachGallery(ctx){
+  const {works}=site
+  let selection=Math.max(0,works.findIndex(w=>w.id===selected))
   const {icon,model}=ctx,slot=q('.filmstrip')
   let mounted=true,start=-1,buttons=[],photos=[],hanging
   const choose=i=>{if(i===selection)location.hash=works[i].id;else select(i)}
@@ -126,6 +115,7 @@ export function attachGallery(ctx){
   }
   function select(i){
     selection=(i+works.length)%works.length
+    selected=works[selection].id
     if(start<0||selection<start||selection>=start+3)display(Math.min(Math.max(0,selection-1),works.length-3))
     const {id,title,description,note,film,app}=works[selection]
     const details=film?'<span class="film-info">'+icon.movie+'短片<i></i>'+lengthOf(film)+'</span>':''
@@ -144,6 +134,7 @@ export function attachGallery(ctx){
   return {destroy(){mounted=false;hanging.destroy();model.hang?.(null)}}
 }
 export function attachStudy(ctx){
+  const objects=deskObjects()
   const buttons=[...document.querySelectorAll('[data-object]')]
   const spots=pointTo(ctx,'desk',objects.map(o=>o[1]),select)
   function select(i){

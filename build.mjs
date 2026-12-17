@@ -1,7 +1,9 @@
 import fs from 'node:fs'
+import {createHash} from 'node:crypto'
 import {generateSite} from './library.mjs'
 import {generateLabs,catalogVersion} from './experiments.mjs'
 import {build} from 'esbuild'
+import {directoryHTML,publicFeeds} from './scripts/directory.mjs'
 
 const plates=process.argv.includes('--plates')
 const txt=file=>fs.readFileSync(file,'utf8')
@@ -21,8 +23,13 @@ const built=await build({
 const js=built.outputFiles.find(f=>f.path.endsWith('.js')).text
 const css=built.outputFiles.find(f=>f.path.endsWith('.css'))?.text||''
 const license=['three','@tabler/icons'].map(pkg=>pkg+'\n'+txt('node_modules/'+pkg+'/LICENSE')).join('\n\n')
-if(!plates)console.log('生成实验室，含',generateLabs(),'项自建实验。')
+if(!plates){
+  console.log('生成实验室，含',generateLabs(),'项自建实验。')
+  console.log('已生成',generateSite(),'份 Markdown 内容')
+}
+const revision=name=>plates?'preview':createHash('sha256').update(fs.readFileSync('public/'+name)).digest('hex').slice(0,16)
 const page=txt('src/site.html')
+  .replace('WRITING_REVISION',revision('writing.js')).replace('FILMS_REVISION',revision('films.js'))
   .replace('LAB_REVISION',plates?'preview':catalogVersion())
   .replaceAll('SITE_TITLE','亮着的窗').replaceAll('THEME','night').replaceAll('SITE_COLOR','#050506')
   .replace('/*css*/',()=>css+'\n'+txt('src/site.css')+'\n'+txt('src/house.css')+'\n'+['collection','rooms','exhibits','book','card','cinema','movie','software','prose','laboratory'].map(k=>txt('src/'+k+'.css')).join('\n'))
@@ -30,8 +37,10 @@ const page=txt('src/site.html')
   +'\n<!--\n'+license+'\n-->'
 fs.mkdirSync('public',{recursive:true})
 const filename=plates?'tests/plates.html':'public/index.html'
-if(!plates)console.log('已生成',generateSite(),'份 Markdown 内容')
 fs.writeFileSync(filename,page)
 console.log(filename,Buffer.byteLength(page))
 
-if(!plates)await import('./build-lab.mjs')
+if(!plates){
+  await import('./build-lab.mjs')
+  fs.writeFileSync('public/directory.html',directoryHTML(publicFeeds()))
+}

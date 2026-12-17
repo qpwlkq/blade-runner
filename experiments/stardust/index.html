@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>潮汐星环</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08090b;color:#fcf7f0;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:"PingFang SC",system-ui,sans-serif}
+main,canvas{position:absolute;inset:0;width:100%;height:100%}
+main{overflow:hidden;isolation:isolate;touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+main:focus-visible{outline:1px solid #f5aa78;outline-offset:-5px}
+canvas{pointer-events:none}
+#orbit,#splash{mix-blend-mode:screen}
+section{position:absolute;left:clamp(24px,5vw,88px);top:50%;transform:translateY(-50%);pointer-events:none;text-shadow:0 1px 15px #08090b}
+h1{font:500 clamp(42px,5.12vw,96px)/1.16 "Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif;letter-spacing:.06em;margin:0}
+p{margin:1.36em 0 0;color:#e0dad8;letter-spacing:.045em;font-size:clamp(14px,1.17vw,22px);line-height:1.8}
+.signal{margin-top:2.4em;color:#faab79;display:flex;align-items:center;gap:15px;font:14px "SF Mono",Menlo,monospace;line-height:1.5;letter-spacing:.11em}
+.signal svg{width:108px;height:32px;stroke:currentColor;fill:none;stroke-width:1.1px}
+button{position:absolute;bottom:4%;right:4.8%;height:44px;width:44px;color:#dbdbde;cursor:pointer;border:0;background:none;opacity:.82}
+button:hover,button:focus-visible{color:#ffa369;opacity:1}
+button svg{width:20px;height:20px}
+@media(max-aspect-ratio:6/5){
+section{left:0;top:7%;width:100%;text-align:center;transform:none}
+h1{font-size:clamp(32px,10.2vw,63px)}
+p{margin-top:.7em;font-size:clamp(13px,3.7vw,18px)}
+.signal{justify-content:center;position:fixed;bottom:6%;width:100%;font-size:13px}
+.signal svg{width:74px}
+button{bottom:calc(6% - 6px)}
+}
+@media(max-height:440px) and (min-aspect-ratio:6/5){h1{font-size:5vw}p{font-size:2vw}.signal{margin-top:1.25em}}
+</style>
+<main tabindex="0" aria-label="潮汐星环。按住鼠标或手指，拖动引力中心，松手激发波动。键盘按住空格，方向键移动。">
+<canvas id="sky"></canvas>
+<canvas id="orbit"></canvas>
+<canvas id="splash"></canvas>
+<section>
+<h1>潮汐星环</h1>
+<p>按住拖动星尘，松手释放涟漪。</p>
+<div class="signal"><svg viewBox="0 0 108 32" aria-hidden="true"><path id="wave"></path></svg><span id="word" role="status">自由环绕</span></div>
+</section>
+</main>
+<button type="button" aria-label="暂停动画"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none"><path></path></svg></button>
+<script>
+(()=>{
+'use strict'
+const el=s=>document.querySelector(s), sky=el('#sky'),surf=el('#splash'),view=el('main'),stars=el('#orbit'),button=el('button')
+const back=sky.getContext('2d'),front=surf.getContext('2d')
+const {sin,cos,exp,sqrt,pow,min,max,abs,floor,PI}=Math,T=2*PI
+let seed=327354
+const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),normal=()=>rand()+rand()+rand()-1.5
+const clamp=(v,l=0,h=1)=>max(l,min(h,v))
+let W,H,D,X,Y,R,phone,N
+let release=8,strength=0,holding=false,held=null,goalX=0,goalY=0,cx=0,cy=0,originX=0,originY=0
+const theta=-.42,ct=cos(theta),st=sin(theta)
+function haze(g,x,y,r,col,a){
+ const gg=g.createRadialGradient(x,y,0,x,y,r)
+ gg.addColorStop(0,'rgba('+col+','+a+')')
+ gg.addColorStop(.15,'rgba('+col+','+a*.5+')')
+ gg.addColorStop(.43,'rgba('+col+','+a*.18+')')
+ gg.addColorStop(1,'rgba('+col+',0)')
+ g.fillStyle=gg;g.fillRect(x-r,y-r,r*2,r*2)
+}
+const valueTable=Float32Array.from({length:65536},rand)
+function noise(x,y){
+ const ix=floor(x),iy=floor(y)
+ let u=x-ix,v=y-iy;u=u*u*(3-2*u);v=v*v*(3-2*v)
+ const k=(ix+iy*256)&65535, f=valueTable
+ return ((1-u)*f[k]+u*f[(k+1)&65535])*(1-v)+((1-u)*f[(k+256)&65535]+u*f[(k+257)&65535])*v
+}
+function background(){
+ seed=14123
+ const g=back, n=document.createElement('canvas')
+ n.width=min(1024,W);n.height=max(1,Math.round(n.width*H/W))
+ const c=n.getContext('2d'),bmp=c.createImageData(n.width,n.height),pixels=bmp.data
+ let k=0
+ for(let y=0;y<n.height;y++)for(let x=0;x<n.width;x++){
+  const a=(x*W/n.width-X)/R,b=(y*H/n.height-Y)/R
+  const p=a*ct+b*st,q=-a*st+b*ct
+  const u=p*4,v=q*9
+  const t=noise(u,v)*.47+noise(u*1.9,v*2.1)*.27+noise(u*4,v*4)*.15+noise(u*8,v*8)*.07+noise(u*18,v*18)*.04
+  const d=sqrt(p*p+q*q*5)
+  const fog=(.16+8*t**3)*exp(-((d-.65)**2)*4)
+  const halo=exp(-d*d*10),warm=clamp(.5-p*1.1+q*.45)
+  const strength=phone?.82:clamp((x/n.width-.2)*3.1)
+  const grain=rand()*1.5,scale=strength*(fog+halo)
+  pixels[k++]=8+grain+scale*(5+23*warm)
+  pixels[k++]=9+grain+scale*(10+4*warm)
+  pixels[k++]=11+grain+scale*(21-12*warm)
+  pixels[k++]=255
+ }
+ c.putImageData(bmp,0,0);g.drawImage(n,0,0,W,H)
+ g.globalCompositeOperation='lighter'
+ for(let i=0;i<5600;i++){
+   const x=rand()*W,y=rand()*H,k=rand()**11,s=.26+rand()*.49+k*.8
+   const strength=phone?.92:clamp((x/W-.22)*2.1)
+   const color=rand()<.48?'176,213,255':'255,222,192'
+   g.fillStyle='rgba('+color+','+((k*.56+.035)*strength)+')'
+   g.fillRect(x,y,s,s)
+   if(k>.949){haze(g,x,y,s*5,color,.35*strength);g.fillRect(x-4,y,8,.34);g.fillRect(x,y-3,.34,6)}
+ }
+ g.globalCompositeOperation='source-over'
+}
+function makeSeeds(count){
+ const seeds=new Float32Array(count*8)
+ for(let i=0;i<count;i++){
+  const k=i*8,arm=rand(),n=normal(),f=rand(),spiral=rand()<.5?0:PI
+  let r,phi,z
+  if(arm<.35){
+    r=.16+.89*f**1.1
+    phi=spiral+r*5.4+n*(.22+.46*f)+.88
+    z=normal()*.059
+  }else if(arm<.59){
+    const j=floor(rand()*6)
+    r=[.19,.235,.337,.487,.63,.865][j]+n*(j>=2?.003:.014)
+    phi=T*rand();z=normal()*(j>=2?.002:.012)
+  }else if(arm<.7){
+    r=.128+.058*f*f
+    phi=T*rand();z=normal()*.031
+  }else if(arm<.91){
+    r=.16+.98*f**1.5
+    phi=T*rand();z=normal()*.135
+  }else{
+    r=.12+f*1.18;phi=T*rand();z=normal()*.33
+  }
+  const edge=clamp((1.25-r)*2.65),spark=rand()**12
+  seeds[k]=r;seeds[k+1]=phi;seeds[k+2]=z;seeds[k+3]=arm
+  seeds[k+4]=rand();seeds[k+5]=(.7+1.3*rand()+spark*2.8)
+  seeds[k+6]=edge*(arm<.35?.63:arm<.59?.47:arm<.7?.76:arm<.91?.36:.23)*(.24+rand()*.58+spark*1.6)
+  seeds[k+7]=rand()
+ }
+ return seeds
+}
+const seeds=makeSeeds(169000)
+function gpu(){
+ const gl=stars.getContext('webgl',{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:false})
+ if(!gl)return
+ const program=gl.createProgram()
+ function compile(kind,source){
+  const s=gl.createShader(kind)
+  gl.shaderSource(s,source);gl.compileShader(s)
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+  gl.attachShader(program,s)
+ }
+ compile(gl.VERTEX_SHADER,`
+ attribute vec4 orbit,meta;
+ uniform vec4 screen,origin,action;
+ uniform vec3 ripple;
+ varying mediump vec3 rgb;
+ void main(){
+  float r=orbit.x;
+  float time=origin.w;
+  float theta=orbit.y+time*(.075+.17/(r+.14)+meta.x*.0096)+sin(time*.09+r*8.)*.068;
+  if(orbit.w<.35)theta=orbit.y+time*.104+.28*sin(.3*time+r*3.)+.1*sin(meta.x*19.+time*.3);
+  float z=orbit.z+.021*r*sin(3.*theta+5.*r+time*.27)+.024*r*sin(theta+time*.11);
+  float ct=cos(theta),st=sin(theta);
+  float depth=r*st;
+  float q=.442+.035*sin(time*.16);
+  float persp=1./(1.-depth*.175);
+  vec2 p=vec2(r*ct,q*depth-z*.904)*persp;
+  p=mat2(.913,-.408,.408,.913)*p;
+  vec2 start=p;
+  vec2 delta=action.xy-p;
+  float dist=length(delta);
+  float drag=action.z*exp(-dist*dist*1.23);
+  float swirl=drag*(1.43+1.6*meta.x+sin(time*.09));
+  vec2 rv=mat2(cos(swirl),-sin(swirl),sin(swirl),cos(swirl))*delta;
+  p+=delta*drag-rv*drag*(.57+meta.w*.4)*(1.-.93*drag);
+  float pulse=0.;
+  if(ripple.z<2.9){
+   vec2 d=p-ripple.xy;
+   float a=length(d);
+   float u=a-ripple.z*.85;
+   float w=exp(-u*u*92.)*exp(-ripple.z*.83);
+   pulse=w;
+   p+=d/(a+.008)*w*(.22+.11*meta.w);
+  }
+  float warmth=clamp(.45-start.x*1.3+.65*start.y+.15*meta.w+.42*sin(r*13.+theta*2.)+(1.-smoothstep(.11,.35,r)),0.,1.);
+  vec3 cold=mix(vec3(.18,.54,.78),vec3(.46,.94,1.),meta.x);
+  vec3 hot=mix(vec3(1.,.27,.076),vec3(1.,.78,.5),meta.x);
+  vec3 color=mix(cold,hot,warmth);
+  color=mix(color,vec3(1.,.45,.36),.24*(1.-abs(warmth-.5)*2.));
+  float intensity=meta.z*(.86+.19*sin(time*(meta.x*3.+1.)+meta.w*188.));
+  intensity*=.25+.75*smoothstep(.07,.115,length(p)+max(depth,0.)*.5);
+  intensity*=.53+.6*smoothstep(-.8,.6,depth);
+  rgb=mix(color,vec3(.67,1.,1.),pulse*.92)*intensity*(1.+2.2*pulse+.37*drag);
+  gl_PointSize=clamp((meta.y+.36*pulse)*screen.z*persp*screen.w,1.,20.);
+  vec2 pix=origin.xy+p*origin.z;
+  gl_Position=vec4(pix/screen.xy*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+ }`)
+ compile(gl.FRAGMENT_SHADER,`
+ precision mediump float;
+ varying mediump vec3 rgb;
+ void main(){
+  vec2 d=gl_PointCoord-.5;
+  float k=dot(d,d);
+  gl_FragColor=vec4(rgb*(.82*exp(-k*37.)+.18*exp(-k*9.)),1.);
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,seeds,gl.STATIC_DRAW)
+ for(let i=0;i<2;i++){
+  const loc=gl.getAttribLocation(program,i?'meta':'orbit')
+  gl.vertexAttribPointer(loc,4,gl.FLOAT,false,32,i*16);gl.enableVertexAttribArray(loc)
+ }
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
+ const loc=x=>gl.getUniformLocation(program,x),size=loc('screen'),origin=loc('origin'),action=loc('action'),ripple=loc('ripple')
+ return time=>{
+  gl.viewport(0,0,stars.width,stars.height);gl.clear(gl.COLOR_BUFFER_BIT)
+  gl.uniform4f(size,W,H,D,Math.sqrt(R/440))
+  gl.uniform4f(origin,X,Y,R,time)
+  gl.uniform4f(action,cx,cy,strength,0)
+  gl.uniform3f(ripple,originX,originY,release)
+  gl.drawArrays(gl.POINTS,0,N)
+ }
+}
+function software(){
+ const surface=stars.getContext('2d')
+ return time=>{
+  surface.setTransform(D,0,0,D,0,0);surface.clearRect(0,0,W,H)
+  surface.globalCompositeOperation='lighter'
+  for(let i=0;i<18500;i++){
+   const k=i*8,r=seeds[k],a=seeds[k+1]+time*(.075+.17/(r+.14))
+   const u=r*cos(a),v=r*sin(a)*.44-seeds[k+2]
+   let x=u*ct-v*st,y=u*st+v*ct,dx=cx-x,dy=cy-y
+   const pull=exp(-(dx*dx+dy*dy))*strength
+   let wave=0
+   if(release<2.9){
+    const h=Math.hypot(x-originX,y-originY),diff=h-release*.85
+    wave=exp(-diff*diff*92-release*.83)
+    x+=(x-originX)/(h+.008)*wave*.24;y+=(y-originY)/(h+.008)*wave*.24
+   }
+   surface.globalAlpha=min(1,seeds[k+6]*1.5+wave*.7)
+   surface.fillStyle=r<.28||x<y*.4?'#ffad73':'#89dffe'
+   const s=seeds[k+5]*.69
+   surface.fillRect(X+R*(x+(dx*.85+dy*.41)*pull),Y+R*(y+(dy*.85-dx*.41)*pull),s,s)
+  }
+ }
+}
+const render=gpu()||software()
+let space=false
+let paused=matchMedia('(prefers-reduced-motion:reduce)').matches,time=0,last=0,raf=0,prevPath=-1
+function resize(){
+ W=max(innerWidth,1);H=max(innerHeight,1);D=min(2,devicePixelRatio||1,2600/W,2100/H)
+ phone=W/H<=1.2
+ X=phone?W*.5:W*.661;Y=phone?H*.526:H*.485
+ R=phone?min(W*.525,H*.61):min(.34*W,.73*H)
+ N=phone?78500:169000
+ for(const cv of [sky,stars,surf]){cv.width=W*D;cv.height=H*D}
+ for(const g of [back,front])g.setTransform(D,0,0,D,0,0)
+ background();schedule()
+}
+const title=el('#word'),chart=el('#wave')
+function setLabel(s){if(title.textContent!==s)title.textContent=s}
+function paint(ms){
+ raf=0
+ const dt=min(.06,Math.max(0,(ms-last)*.001));last=ms
+ if(!paused||holding)time+=dt
+ strength+=(Number(holding)-strength)*(1-exp(-dt*(holding?3.4:6)))
+ cx+=(goalX-cx)*(1-exp(-dt*9));cy+=(goalY-cy)*(1-exp(-dt*9))
+ release+=dt
+ render(time)
+ const g=front
+ g.clearRect(0,0,W,H)
+ const sunX=X+R*cx*strength,sunY=Y+R*cy*strength
+ g.globalCompositeOperation='lighter'
+ haze(g,sunX,sunY,R*.36,'255,105,44',.3)
+ haze(g,sunX,sunY,R*.176,'255,153,81',.7)
+ haze(g,sunX,sunY,R*.084,'255,229,183',.99)
+ g.save();g.translate(sunX,sunY);g.scale(1,.034)
+ haze(g,0,0,R*.7,'255,155,99',.38);g.restore()
+ g.fillStyle='#fff8ea';g.beginPath();g.arc(sunX,sunY,R*.014,0,T);g.fill()
+ // Light from a handful of closer giants scintillates as their orbits pass the observer.
+ for(let j=0;j<28;j++){
+  const radius=[.337,.487,.63,.865][j%4]
+  const a=2.39996*j+time*(.075+.17/(radius+.14))
+  const dep=radius*sin(a),nu=radius*cos(a),nv=dep*(.442+.035*sin(time*.16))-radius*(.021*sin(3*a+5*radius+time*.27)+.024*sin(a+time*.11))*.904
+  const persp=R/(1-dep*.175)
+  const x=X+(nu*ct-nv*st)*persp,y=Y+(nu*st+nv*ct)*persp
+  const glow=(.5+.5*sin(j*7.31+time*.85))**5*clamp((1-strength*2)*min(1,release*.8))
+  if(glow<.025)continue
+  const col=x>X?'127,222,255':'255,169,110'
+  g.globalAlpha=glow
+  haze(g,x,y,R*.05,col,.68)
+  haze(g,x,y,R*.016,col,.93)
+  g.fillStyle='#fff2d0'
+  g.beginPath();g.arc(x,y,1.25,0,T);g.fill()
+  g.fillRect(x-7,y,14,.48);g.fillRect(x,y-4,.42,8)
+ }
+ g.globalAlpha=1
+ if(holding){
+   const x=X+goalX*R,y=Y+goalY*R
+   g.strokeStyle='#f8e2ad';g.lineWidth=1;g.beginPath();g.arc(x,y,22,0,T);g.stroke()
+   g.setLineDash([1,5]);g.beginPath();g.arc(x,y,29,0,T);g.stroke();g.setLineDash([])
+ }
+ if(release<2.6){
+  const r=R*release*.85,x=X+originX*R,y=Y+originY*R
+  const wave=g.createRadialGradient(x,y,max(0,r-R*.08),x,y,r+R*.04)
+  wave.addColorStop(0,'#76cdef00');wave.addColorStop(.67,'#9adffe4b');wave.addColorStop(1,'#92cced00')
+  g.fillStyle=wave;g.globalAlpha=exp(-release*1.8);g.fillRect(0,0,W,H)
+  g.strokeStyle='#cff5ff';g.lineWidth=.9;g.beginPath();g.arc(x,y,r,0,T);g.stroke();g.globalAlpha=1
+ }
+ if(ms-prevPath>55||prevPath===-1){
+  prevPath=ms
+  let d=''
+  for(let i=0;i<=108;i++){
+   const u=i-54
+   d+=(i?'L':'M')+i+' '+(16+(6+strength*7+6*exp(-release*2))*exp(-u*u*.00165)*sin(u*.46-time*4)).toFixed(1)
+  }
+  chart.setAttribute('d',d)
+ }
+ setLabel(holding?'引力聚拢':release<2?'潮汐扩散':paused?'暂停环绕':'自由环绕')
+ if(!paused||holding||release<2.85)schedule()
+}
+function schedule(){if(!raf&&!document.hidden)raf=requestAnimationFrame(paint)}
+function point(e){
+ goalX=(e.clientX-X)/R;goalY=(e.clientY-Y)/R
+}
+function press(){
+ if(holding)return
+ holding=true;release=9;cx=goalX;cy=goalY
+ schedule()
+}
+function lift(){
+ if(!holding)return
+ holding=false;held=null;release=0;originX=goalX;originY=goalY;schedule()
+}
+view.onpointerdown=e=>{
+ if(held!==null||e.button!==0)return
+ held=e.pointerId;view.setPointerCapture(held);point(e);press()
+}
+view.onpointermove=e=>{if(e.pointerId===held)point(e)}
+view.onpointercancel=view.onpointerup=view.onlostpointercapture=e=>{if(e.pointerId===held)lift()}
+view.onkeydown=e=>{
+ const move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key]
+ if(move){e.preventDefault();goalX=clamp(goalX+move[0]*.062,-.83,.83);goalY=clamp(goalY+move[1]*.062,-.59,.59);press()}
+ if(e.key===' '){e.preventDefault();space=true;press()}
+}
+view.onkeyup=e=>{if(e.key===' ')space=false;if(!space&&(e.key===' '||e.key.startsWith('Arrow')))lift()}
+view.onblur=()=>{space=false;lift()}
+function control(){
+ button.title=paused?'继续动画':'暂停动画';button.setAttribute('aria-label',button.title)
+ el('button path').setAttribute('d',paused?'M5 3L16 10 5 17Z':'M4 3H8V17H4ZM12 3H16V17H12Z')
+}
+button.onclick=()=>{paused=!paused;control();schedule()}
+document.onvisibilitychange=()=>{if(document.hidden){lift();cancelAnimationFrame(raf);raf=0}else schedule()}
+window.addEventListener('resize',resize)
+control();resize()
+})()
+</script>
+</html>

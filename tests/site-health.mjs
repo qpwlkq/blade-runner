@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import {chromium} from 'playwright-core'
+import {renderBrowser} from './render-browser.mjs'
 import {publicFeeds} from '../scripts/directory.mjs'
 import {buildCatalog} from '../src/catalog.js'
 
@@ -11,7 +11,7 @@ const live=process.env.SITE_URL
 const site=buildCatalog(publicFeeds())
 const base=new URL('./',live||'https://site.test/blade-runner/')
 const root=fs.realpathSync('public')
-const browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--disable-webgl']})
+const browser=await renderBrowser()
 const errors=[]
 async function check(width,height){
  const mobile=width<600

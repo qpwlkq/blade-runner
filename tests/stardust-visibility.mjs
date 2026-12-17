@@ -1,6 +1,6 @@
 // DOM presence alone misses the regression where the central light fills a 1×1 bitmap.
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright-core'
+import {renderBrowser} from './render-browser.mjs'
 import {publicFeeds} from '../scripts/directory.mjs'
 const base=process.env.SITE_URL||new URL('../public/index.html',import.meta.url).href
 const failures=[]
@@ -34,7 +34,7 @@ async function inspect(page,frame,box){
  return {pixels,sizes}
 }
 async function check(width,height,touch){
- const browser=await chromium.launch({channel:'chrome',args:['--mute-audio',touch?'--disable-webgl':'--enable-unsafe-swiftshader','--force-device-scale-factor='+(touch?2:1)]})
+ const browser=await renderBrowser(touch?2:1)
  try{
   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,
    reducedMotion:touch?'reduce':'no-preference',deviceScaleFactor:touch?2:1})
@@ -67,7 +67,7 @@ async function check(width,height,touch){
    console.log(label,{pixels,sizes})
    if(!sizes.length||sizes.some(([,w,h])=>w<box.width*.5||h<box.height*.5)
      ||pixels.dark<.5||pixels.warm<80||pixels.cool<80)failures.push(label+' blank or missing star field')
-   // Exercise the actual pointer handlers even with reduced motion and no WebGL.
+   // Exercise the actual pointer handlers, including reduced motion on a touch screen.
    const x=box.x+box.width*.55,y=box.y+box.height*.53
    const status=t=>frame.getByText(t,{exact:true}).waitFor({timeout:4000})
    if(touch){

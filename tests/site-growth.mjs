@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import {pathToFileURL} from 'node:url'
-import {chromium} from 'playwright-core'
+import {renderBrowser} from './render-browser.mjs'
 import {publicFeeds} from '../scripts/directory.mjs'
 import {buildCatalog} from '../src/catalog.js'
 
@@ -41,7 +41,18 @@ try{
  for(let i=0;i<12;i++){
    saveEntry({type:'post',related:id,title:'新增文章 '+i,date:later,body:'正文',category:'分类 '+i},id+'-'+i)
  }
- const lab={kind:'html',title:'另一个同名目录',draft:false,html:'<body><p id="loaded">这是单独的网页实验</p></body>'}
+ const lab={kind:'html',title:'另一个同名目录',draft:false,html:`<body>
+   <p id="loaded">这是单独的网页实验</p><canvas width="160" height="90"></canvas>
+   <script>
+    const gl=document.querySelector('canvas').getContext('webgl2')
+    if(gl){
+      gl.clearColor(1,0.5,0,1)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      const color=new Uint8Array(4)
+      gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,color)
+      document.body.dataset.pixel=color.join(',')
+    }
+   </script></body>`}
  saveExperiment(lab,id)
  saveExperiment({...lab,title:mark,draft:true},id+'-draft')
  saveExperiment({kind:'link',title:'独立实验',url:'https://example.org/',draft:false},id+'-link')
@@ -67,7 +78,7 @@ try{
  for(const [i,entry] of feeds().writing.entries())fs.utimesSync(file('content/'+entry.slug+'/index.md'),i+1,i+1)
  run('build.mjs')
  assert.ok(directory===fs.readFileSync(file('public/directory.html'),'utf8'),'同日稿件顺序随文件时间变化')
- const browser=await chromium.launch({channel:'chrome',args:['--disable-webgl','--mute-audio']})
+ const browser=await renderBrowser()
  try{
   for(const width of [320,1360]){
    const page=await browser.newPage({viewport:{width,height:width===320?568:810},isMobile:width===320,reducedMotion:'reduce'})
@@ -95,6 +106,7 @@ try{
    }
    await go('lab/'+id)
    await page.frameLocator('iframe').locator('#loaded').waitFor()
+   assert.match(await page.frameLocator('iframe').locator('body').getAttribute('data-pixel')||'',/^255,12[78],0,255$/,'发布检查中的新实验需要能绘制 WebGL 画面')
    await go('work/'+id)
    await q('.app-sheet').waitFor()
    await fit('软件')

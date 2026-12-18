@@ -59,11 +59,14 @@ async function check(){
     async function download(){
       await page.locator('#export').click()
       const [item]=await Promise.all([page.waitForEvent('download'),page.locator('#save').click()])
+      if(await page.locator('#format').inputValue()==='sticker')assert.equal(item.suggestedFilename(),'点亮-超高亮-400.png')
       const bytes=fs.readFileSync(await item.path())
       await page.locator('#result .close').click()
       return bytes
     }
-    assert.equal(await page.locator('#sticker').getAttribute('aria-checked'),'true')
+    const mode=page.getByRole('switch',{name:'超高亮',exact:true})
+    assert.equal(await mode.getAttribute('aria-checked'),'true')
+    assert.equal(await page.locator('#format option:checked').textContent(),'超高亮 PNG')
     assert.equal(await page.locator('#pixels').inputValue(),'400')
     await upload(Buffer.from(source,'base64'))
     const full=await download(), pixels=sticker(full)
@@ -80,7 +83,7 @@ async function check(){
     assert.equal(await page.locator('#format').inputValue(),'png')
     assert.equal((await download())[24],16,'The alternate HDR PNG still uses 16 bits per channel')
     assert.deepEqual(errors,[])
-    console.log('WeChat HDR PNG, alpha, brightness control, repeat import and 16-bit fallback passed.')
+    console.log('Ultra-bright HDR PNG, alpha, brightness control, repeat import and 16-bit fallback passed.')
   }finally{await browser.close()}
 }
 if(fs.existsSync(app))await check()

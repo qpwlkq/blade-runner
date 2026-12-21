@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import {hostedLab} from '../src/hosted-labs.js'
 import {safe} from '../src/authored.js'
 import {buildCatalog,feeds,readFeed} from '../src/catalog.js'
 
@@ -14,8 +15,8 @@ export function directoryHTML(data,options){
  const css=fs.readFileSync(new URL('../src/directory.css',import.meta.url),'utf8')
  const arrow='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>'
  const groups=[
-   ['works','作品','collection',works,w=>w.app?'软件':w.film?'影片':'互动'],
-   ['lab','实验','lab/catalog',experiments,e=>({story:'故事',bench:'展台',html:'互动',link:'外链'})[e.kind]],
+   ['works','作品','collection',works,w=>w.app&&!w.app.exhibition?'软件':w.film?'影片':'互动'],
+   ['lab','实验','lab/catalog',experiments,e=>hostedLab(e)?'互动':({story:'故事',bench:'展台',html:'互动',link:'外链'})[e.kind]],
    ['journal','文章','journal',posts,p=>p.date]
  ]
  const jump=groups.map(([id,name])=>`<a href="#${id}">${name}</a>`).join('')

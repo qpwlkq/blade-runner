@@ -6,6 +6,8 @@ import path from 'node:path'
 import {renderBrowser} from './render-browser.mjs'
 import {publicFeeds} from '../scripts/directory.mjs'
 import {buildCatalog} from '../src/catalog.js'
+import {hostedLab} from '../src/hosted-labs.js'
+import {checkView,checkExhibition} from './chronicle.mjs'
 
 const live=process.env.SITE_URL
 const site=buildCatalog(publicFeeds())
@@ -24,7 +26,7 @@ async function check(width,height){
  page.on('pageerror',e=>errors.push([new URL(page.url()).hash,e.message]))
  page.on('console',msg=>{if(msg.type()==='error'&&msg.text().startsWith('页面载入失败'))errors.push(msg.text())})
  page.on('response',res=>{if(res.status()>=400&&res.url().startsWith(base.href))errors.push([res.status(),new URL(res.url()).pathname])})
- await page.route('**/*',route=>{
+ await page.context().route('**/*',route=>{
    const url=route.request().url()
    if(!url.startsWith(base.href))return route.abort()
    if(live)return route.continue()
@@ -79,8 +81,16 @@ async function check(width,height){
    await gallery()
    await click('.catalog-trail .back')
    await show('.lab-links')
+   const heading=await q('.lab-heading').boundingBox()
    await entryList('.lab-links a',site.experiments,'#','.lab-caption span')
    await fit('#page')
+   // The lab heading must stay reachable even when the list grows beyond the room.
+   assert.ok(Math.abs((await q('.lab-heading').boundingBox()).y-heading.y)<1)
+   assert.ok(await q('.lab-links').evaluate(list=>{
+     list.scrollTop=list.scrollHeight
+     const row=list.lastElementChild?.getBoundingClientRect()
+     return !row||row.bottom<=list.getBoundingClientRect().bottom+1
+   }))
    await click('#show-directory')
    await gallery()
    await entryList('#directory-list a',site.experiments,'#','.print-name span')
@@ -88,7 +98,9 @@ async function check(width,height){
      await click('#directory-list [href="#'+e.id+'"]')
      await show('.lab-now')
      await title(e)
-     if(e.kind==='html'){
+     const local=hostedLab(e)
+     if(local)await checkView(page,local)
+     else if(e.kind==='html'){
        const iframe=q('#lab-stage iframe')
        await iframe.waitFor()
        assert.equal(await iframe.getAttribute('sandbox'),'allow-scripts')
@@ -123,6 +135,7 @@ async function check(width,height){
      await title(w)
      await images('#page')
      if(w.app)assert.deepEqual(await q('.app-articles a').evaluateAll(list=>list.map(a=>a.hash)),w.app.articles.map(a=>'#'+a.id))
+     if(w.app?.exhibition)await checkExhibition(page)
      if(w.film)assert.equal(await q('video').getAttribute('src'),null)
      await page.goBack()
      await show('#prints')

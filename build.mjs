@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto'
 import {generateSite} from './library.mjs'
 import {generateLabs,catalogVersion} from './experiments.mjs'
 import {build} from 'esbuild'
+import {buildChronicle} from './src/chronicle/build.mjs'
 import {directoryHTML,publicFeeds} from './scripts/directory.mjs'
 
 const plates=process.argv.includes('--plates')
@@ -42,5 +43,7 @@ console.log(filename,Buffer.byteLength(page))
 
 if(!plates){
   await import('./build-lab.mjs')
-  fs.writeFileSync('public/directory.html',directoryHTML(publicFeeds()))
+  const feeds=publicFeeds()
+  await buildChronicle(feeds)
+  fs.writeFileSync('public/directory.html',directoryHTML(feeds))
 }

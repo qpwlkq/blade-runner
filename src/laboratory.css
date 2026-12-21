@@ -1,7 +1,14 @@
 /* The wind tunnel stays in the building. Only its experiment list scrolls. */
 [data-main=lab]{--gutter:var(--pad);--accent:var(--tone);--line:var(--rule);--white:var(--fg);--black:var(--bg)}
-[data-page=lab] #page{width:min(43vw,76dvh,760px)}
-.lab-heading{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:clamp(6px,1.65dvh,21px);margin-bottom:clamp(14px,3.5dvh,40px)}
+body.detail[data-page=lab] #page{display:flex;flex-direction:column;overflow:hidden;width:min(43vw,76dvh,760px)}
+.lab-menu{display:flex;flex-direction:column;min-height:0}
+.lab-links{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.lab-links:has(>:nth-child(6)){
+ --edge:clamp(14px,3dvh,32px);
+ padding-bottom:var(--edge);scroll-padding-bottom:var(--edge);
+ mask-image:linear-gradient(#000 calc(100% - var(--edge)),transparent)
+}
+.lab-heading{flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:clamp(6px,1.65dvh,21px);margin-bottom:clamp(14px,3.5dvh,40px)}
 .lab-heading .room-index{grid-column:1/-1;margin:0}
 .lab-heading #show-directory{color:var(--dim);font-size:clamp(14px,1.08vw,19px);gap:.63em}
 .lab-heading #show-directory .icon{color:inherit;width:1.24em;height:1.24em}
@@ -35,7 +42,7 @@
  .lab-row .lab-caption{display:block}
 }
 @media(max-width:900px) and (orientation:portrait){
- [data-page=lab] #page{width:100%;padding-bottom:0}
+ body.detail[data-page=lab] #page{width:100%;padding-bottom:0}
  .lab-heading{row-gap:.6dvh;margin-bottom:2dvh}
  .lab-links .lab-feature{height:13.7dvh;margin-bottom:.65dvh;padding-bottom:1.55dvh}
  .lab-feature .lab-caption{font-size:clamp(22px,5.6vw,34px)}
@@ -58,7 +65,7 @@
  .lab-row .film-time{top:50%;bottom:auto;right:2.55em;transform:translateY(-50%);font-size:11px;color:var(--dim);padding:0}
 }
 @media(max-height:610px) and (orientation:landscape){
- body[data-page=lab].detail #page{padding:0 0 0 var(--pad);width:47vw}
+ body.detail[data-page=lab] #page{padding:0 0 0 var(--pad);width:47vw}
  .lab-heading .room-index{display:none}
  .lab-heading{margin:0 0 1dvh}
  .lab-heading h1{font-size:clamp(23px,6dvh,35px)}
@@ -120,3 +127,8 @@
   [data-page=experiment]{--foot:50px}
   .lab-pane.mode-bench{height:auto;min-height:100%}
 }
+
+/* In the narrow menu, trim the caption before the experiment's name. */
+.lab-row .lab-caption>span{flex-shrink:0;max-width:75%}
+.lab-row .lab-caption small{min-width:0}
+.lab-feature[href="#lab/ai-theater"] img{object-position:50% 6%}

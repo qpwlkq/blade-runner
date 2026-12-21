@@ -1,6 +1,16 @@
 // The public contract is a set of links, independent of order or display names.
 import assert from 'node:assert/strict'
 import {buildCatalog,readFeed} from '../src/catalog.js'
+import {hostedLab,labURL} from '../src/hosted-labs.js'
+
+// Only exact, first-party links can enter the hosted iframe branch.
+const app='apps/ai-chronicle/index.html'
+const local={kind:'link',url:'https://qpwlkq.github.io/blade-runner/'+app+'#metro'}
+assert.equal(labURL(hostedLab(local)),'./'+app+'#metro')
+assert.equal(labURL(hostedLab(local),true),'../'+app+'#metro')
+for(const item of [{...local,kind:'html'},{...local,url:local.url+'/other'},{...local,url:local.url.replace('qpwlkq.github.io','example.org')}]){
+ assert.equal(hostedLab(item),undefined)
+}
 
 const note={slug:'same',title:'原文',type:'both',date:'2026-01-02',articleTitle:'开发手记',description:'',html:'<p>一</p>'}
 const film={id:'same',title:'电影',src:'films/sample.mp4',poster:'films/sample.jpg'}

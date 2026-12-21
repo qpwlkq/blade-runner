@@ -5,6 +5,7 @@ import path from 'node:path'
 import {createHash} from 'node:crypto'
 import {writingAssets} from '../library.mjs'
 import {labAssets} from '../experiments.mjs'
+import {hostedLab} from '../src/hosted-labs.js'
 import {buildCatalog,feeds} from '../src/catalog.js'
 import {directoryHTML,publicFeeds} from '../scripts/directory.mjs'
 
@@ -33,6 +34,10 @@ checkGroup('note-images',files)
 checkGroup('lab',labAssets(),['index.html'])
 for(const e of writing){
  for(const url of [e.url,e.cover])if(url&&!/^https?:/i.test(url))asset(url)
+}
+for(const e of labs){
+ const local=hostedLab(e)
+ if(local)asset(local.file)
 }
 for(const e of films){asset(e.src);asset(e.poster)}
 const index=buildCatalog(data)

@@ -1,3 +1,4 @@
+import {chronicle} from './hosted-labs.js'
 // The slug is stable. Each view has a different job and shares the same source.
 export const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const stamp=e=>e.date.replaceAll('-','.')
@@ -17,7 +18,7 @@ export const plates=['butterfly','memory','moon','seedletter','tideletter']
 export function authored(entries){
   const applications=new Map(entries.filter(e=>e.type!=='post').map(e=>{
    const id='work/'+e.slug
-   return [id,{id,slug:e.slug,cover:e.cover||artwork(e.slug),title:name(e),description:e.description,url:e.url,repo:e.repo,date:stamp(e),
+   return [id,{id,slug:e.slug,cover:e.cover||artwork(e.slug),title:name(e),description:e.description,url:e.url,exhibition:e.url===chronicle,repo:e.repo,date:stamp(e),
      introId:e.type==='both'?'post/'+e.slug:'',html:e.type==='work'?e.html:'',articles:[]}]
   }))
   const posts=entries.filter(e=>e.type!=='work').map(e=>{

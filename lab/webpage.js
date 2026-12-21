@@ -1,4 +1,5 @@
 import {recoverExperiment} from '../src/runtime.js'
+import {hostedLab,labURL} from '../src/hosted-labs.js'
 // An imported document runs in a sandbox without access to the editor or site storage.
 const policy="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'"
 const sources=window.LabSources=new Map()
@@ -24,7 +25,18 @@ export function mount(host,{entry,icon,base=''}){
    host.querySelector('h1').textContent=entry.title
    host.querySelector('p').textContent=text
  }
- if(entry.kind==='link'){
+ const local=hostedLab(entry)
+ if(local){
+   // The URL comes from our allowlist, not the author. No same-origin,
+   // parent navigation or storage privileges. Citations can open a new tab.
+   const frame=document.createElement('iframe')
+   frame.title=entry.title
+   frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
+   frame.setAttribute('referrerpolicy','no-referrer')
+   frame.src=labURL(local,base==='')
+   host.classList.replace('mode-link','mode-html')
+   host.replaceChildren(frame)
+ }else if(entry.kind==='link'){
    description(entry.description||(entry.url?'前往独立页面体验这项实验。':'请先在写作台填写网址。'))
    if(entry.url){
     const open=document.createElement('a')

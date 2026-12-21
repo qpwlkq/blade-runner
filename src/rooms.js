@@ -21,7 +21,7 @@ export function remember(id) {
 }
 export const index=(num,name)=>'<div class="room-index"><span>0'+num+'</span>'+name+'</div>'
 function artwork(w,ctx){
-  return {title:w.title,href:'#'+w.id,kind:w.film?1:w.app?3:2,src:w.poster||ctx.stills[w.id],duration:w.film?lengthOf(w.film):''}
+  return {title:w.title,href:'#'+w.id,kind:w.film?1:w.app&&!w.app.exhibition?3:2,src:w.poster||ctx.stills[w.id],duration:w.film?lengthOf(w.film):''}
 }
 export function gallery({icon}){
   return index(1,'暗房')+'<div id="selected-print" aria-live="polite"></div>'+
@@ -121,7 +121,7 @@ export function attachGallery(ctx){
     const details=film?'<span class="film-info">'+icon.movie+'短片<i></i>'+lengthOf(film)+'</span>':''
     q('#selected-print').innerHTML='<h1 id="title" tabindex="-1" class="'+(title.length>8?'long-name':'')+'">'+safe(title)+'</h1>'+
       '<p class="lead">'+safe(description)+'</p><div class="gallery-links"><a href="#'+id+'" class="cta">'+
-      (film?'进入放映室':app?'查看软件':'打开作品')+icon['arrow-up-right']+'</a>'+
+      (film?'进入放映室':app?.exhibition?'查看展览':app?'查看软件':'打开作品')+icon['arrow-up-right']+'</a>'+
       (note?'<a class="back" href="#'+note+'">'+icon['book-2']+(app?'读介绍':'延伸阅读')+'</a>':details)+'</div>'
     q('#reel-position').innerHTML='<b>'+pad(selection+1)+'</b> / '+pad(works.length)
     buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===selection-start)))

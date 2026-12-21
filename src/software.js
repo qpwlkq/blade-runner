@@ -24,14 +24,14 @@ export function software(item,{icon}) {
   const external=icon['arrow-up-right']
   const nav='<div class="app-nav"><a class="back" href="#collection">'+icon['arrow-narrow-left']+'回到作品集</a>'+
     (repo?'<a class="back" href="'+repo+'"'+outbound+'>查看源码'+external+'</a>':'')+'</div>'
-  const actions=(demo?'<a class="cta app-launch" href="'+demo+'"'+outbound+'>体验软件'+external+'</a>':'')+
+  const actions=(demo?'<a class="cta app-launch" href="'+demo+'"'+outbound+'>'+(item.exhibition?'进入展览':'体验软件')+external+'</a>':'')+
     (intro?'<a class="cta app-read" title="'+escapeHTML(intro.title)+'" href="#'+escapeHTML(intro.id)+'">'+
       icon['book-2']+(item.introId===''?'读手记':'读介绍')+'</a>':'')
   const visual=cover?'<figure class="app-cover">'+
     '<img src="'+cover+'" class="app-glow" aria-hidden="true" alt="">'+
     '<img src="'+cover+'" alt="'+title+' · 作品封面"></figure>':''
   const hero='<div class="app-hero'+(visual?'':' app-text-only')+'">'+
-    '<div class="app-info"><div class="app-label">软件'+
+    '<div class="app-info"><div class="app-label">'+(item.exhibition?'互动展览':'软件')+
       (item.date?'<time>'+escapeHTML(item.date)+'</time>':'')+'</div>'+
     '<h1 id="title" tabindex="-1"'+(String(item.title).length>7?' class="app-long"':'')+'>'+title+'</h1>'+
     (item.description?'<p><span>'+escapeHTML(item.description).replace(/([，。！？；])(?=.)/g,'$1</span><span>')+'</span></p>':'')+

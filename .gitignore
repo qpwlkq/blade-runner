@@ -29,3 +29,6 @@ tests/director-*/
 /tests/make-lab-covers.mjs
 /*.jpg
 /潮汐星环.html
+
+# The public AI timeline is built from src/chronicle, including in GitHub Actions.
+/public/apps/ai-chronicle/

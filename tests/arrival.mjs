@@ -9,7 +9,14 @@ try{
    const page=await browser.newPage({viewport:{width,height},isMobile:width<500,reducedMotion:mode==='reduced'?'reduce':'no-preference'})
    const errors=[]
    page.on('pageerror',e=>errors.push(e.message))
-   page.setDefaultTimeout(6500)
+   page.setDefaultTimeout(12000)
+   // A load event can arrive after the entire pullback on a slow browser.
+   // Stop the animation clock before navigation, then sample the real renderer.
+   if(mode==='home'){
+     const start=Date.now()
+     await page.clock.install({time:new Date(start)})
+     await page.clock.pauseAt(new Date(start+3000))
+   }
    let release
    const wait=new Promise(resolve=>release=resolve)
    await page.route(base+'**',async route=>{
@@ -41,15 +48,27 @@ try{
        assert.ok(await page.locator('[data-entry]').count()>0)
      }else{
        if(mode==='navigate')await page.locator('nav [href="#works"]').click()
+       if(mode==='home')await page.evaluate(()=>{
+         // Simulate an expensive first frame with a stale rAF timestamp.
+         const raf=window.requestAnimationFrame.bind(window),start=performance.now()
+         window.requestAnimationFrame=fn=>raf(t=>fn(t-start<100?t-2100:t))
+       })
        release()
        await page.waitForLoadState('load')
        const key=mode==='navigate'?'works':mode==='deep'?'journal':'home'
        await page.locator('body[data-page="'+key+'"] #title').waitFor()
        if(mode==='home'){
-         await page.locator('.nt-room.nt-moving').waitFor({state:'attached'})
-         await page.locator('.nt-room:not(.nt-moving)').waitFor()
+         await page.clock.fastForward(32)
+         const moving=page.locator('.nt-room.nt-moving')
+         assert.equal(await moving.count(),1,'The first WebGL frame must start the pullback')
+         assert.ok(await page.locator('#arrival.exit').count(),'The still should fade after the first draw')
+         await page.clock.fastForward(800)
+         assert.equal(await moving.count(),1,'The camera should still be pulling back')
+         await page.clock.fastForward(1000)
+         assert.equal(await page.locator('.nt-room:not(.nt-moving)').count(),1,'The pullback should have finished')
+         await page.clock.resume()
        }else if(mode==='reduced')assert.equal(await page.locator('.nt-moving').count(),0)
-       await page.locator('#arrival').waitFor({state:'detached',timeout:2500})
+       await page.locator('#arrival').waitFor({state:'detached',timeout:6000})
        assert.equal(await link.isVisible(),false)
        if(key==='home'){
           await page.locator('#scene .nt-room canvas').first().waitFor()
@@ -65,6 +84,14 @@ try{
      }
      assert.deepEqual(errors,[])
      console.log('Opening check passed',mode,width)
+   }catch(error){
+     console.error('Opening state',mode,await page.evaluate(()=>({
+       flat:document.body.classList.contains('flat'),
+       scene:document.querySelector('.nt-room')?.className,
+       opening:document.querySelector('#arrival')?.className,
+       route:document.body.dataset.page
+     })),errors)
+     throw error
    }finally{release();await page.close()}
  }
 }finally{await browser.close()}

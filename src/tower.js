@@ -871,7 +871,8 @@ export function mount(container, openStory, rumble, catChanged) {
       // Keep the URL and controls on home. Only the camera starts at the cat.
       if(glide.arrival&&!glide.from){
         // Match the still while it dissolves. Inputs can interrupt from frame one.
-        glide.from=destination('cat');glide.start=now+220;
+        glide.from=destination('cat');
+        return glide.from;
       }
       const u=clamp((now-glide.start)/glide.duration,0,1),t=u*u*(3-2*u);
       const a=glide.from;
@@ -956,7 +957,12 @@ export function mount(container, openStory, rumble, catChanged) {
     }else if(up>=.5&&stars){scene.background=stars;scene.backgroundIntensity=1}
     if(FLAT_PLATE&&room===null)scene.background=null;
     renderer.render(scene,camera);
-    if(onFirstFrame){onFirstFrame();onFirstFrame=null;}
+    if(onFirstFrame){
+      // The first draw may compile shaders. Start the dissolve and camera
+      // clocks together, without counting that work against the pullback.
+      if(glide?.arrival)glide.start=performance.now()+220;
+      onFirstFrame();onFirstFrame=null;
+    }
     placeObjects();
     if(room===null&&(!glide||glide.arrival)){
       if(!glide)place();

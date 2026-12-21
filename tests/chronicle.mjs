@@ -73,6 +73,8 @@ export async function checkExhibition(page,file=chronicle){
      assert.equal(await popup.locator('.cal-note h2').textContent(),'Claude Opus 4.8')
      return
    }
+   // The static header can arrive before the script sets the initial hash.
+   await popup.locator('.foyer').waitFor()
    assert.equal(popup.url(),new URL(chronicle+'#foyer',page.url()).href)
    for(const mode of Object.keys(scenarios)){
      await popup.locator('[data-portal="'+mode+'"]').click()

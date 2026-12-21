@@ -130,6 +130,8 @@ draft: false
 - 命令行新建时会留出合适的字段。把 `draft` 改为 `false` 后运行 `npm run build` 或 `npm run generate`。生成的作品地址为 `#work/my-app`，文章地址为 `#post/my-app`。
 - 本机写作台的预览包括草稿。打开 `public/index.html` 可检查正式版本。检查时留意，直接放入 `public/apps/` 和 `public/films/` 的文件始终是公开素材。
 
+[模型发布年表](https://qpwlkq.github.io/blade-runner/apps/model-timeline/index.html) 既可从作品集的「互动」进入，也可以直接在实验室操作。年表记录的格式、分享链接和更新步骤见[年表维护说明](docs/architecture.md#模型发布年表)。
+
 ## 发布、撤稿与备份
 
 **这是公开仓库。** 写作台的发布面板会列出所有待公开或撤下的内容。确认后会将这批变更推送到 `origin/main`。脚本只处理已发布文章和软件的源稿、引用的本地配图、实验源文件、影片清单以及清单中的媒体。新建稿件默认由 Git 忽略，发布脚本会添加符合条件的文件。不要用 `git add .` 代替这个流程，尤其是把已发布文章改回草稿时。

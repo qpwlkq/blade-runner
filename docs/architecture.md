@@ -41,11 +41,19 @@ flowchart TD
 
 同一目录名可分别用于实验、影片和稿件。每个来源内部不能重复。文章和软件共用一个稿件目录时使用 `both`。早期的 `#moon`、`#butterfly`、`#memory`、`#seedletter`、`#tideletter` 仍可访问，独立实验室的 `lab/index.html#<slug>` 也保留。目录排序或分页位置不参与定位。
 
+### 模型发布年表
+
+作品和实验室里的 `model-timeline` 共用 [同一份年表](https://qpwlkq.github.io/blade-runner/apps/model-timeline/index.html)。作品填 `apps/model-timeline/index.html`，实验填完整 HTTPS 地址。实验室中的「独立打开」保留当前型号、缩放级别和所查看的时间范围。独立页还可以复制单条档案的链接，点右上角的信息图标可下载 CSV。
+
+- 在写作台可分别维护作品和实验的标题、封面与简介。两个入口都改回草稿并完成发布后，公开构建才会移除这份年表。
+- 每个团队的记录放在 `src/model-timeline/data/<机构>.txt`，按 `标识|YYYYMMDD|型号|系列|发布类型|主题|摘要|详情|来源网址|搜索别名` 填写。最后一项可省略。标识用小写英文、数字和短横线，原有标识用于分享链接，修改文案时请保留。新记录可直接填写完整 HTTPS 网址。
+- 资料有更新时同步调整 `src/model-timeline/catalog.js` 中的 `snapshot`。运行 `node tests/model-timeline.mjs` 检查记录、搜索和时间轴布局，再运行 `npm run build`。年表由构建生成，和其他内置应用一样通过 Git 发布源码。
+
 ### AI 纪年
 
 在写作台编辑作品 `ai-chronicle` 的封面和简介。作品链接为 `apps/ai-chronicle/index.html`，会出现在作品集的「互动」分类。实验室里的 `ai-theater`、`ai-metro`、`ai-terminal` 分别打开时间剧场、技术地铁和跨时终端。要分享具体一幕，点「独立打开」，再复制地址。
 
-- 三个实验以链接形式保存。只有 `src/hosted-labs.js` 列出的三个完整网址会在站内加载本地页面，可在新窗口打开原始文献。普通外链和导入 HTML 仍走各自的路径。
+- 三个实验以链接形式保存。只有 `src/hosted-labs.js` 列出的完整网址会在站内加载本地页面，可在新窗口打开原始文献。普通外链和导入 HTML 仍走各自的路径。
 - 展览源码在 `src/chronicle/`，史料在 `history.js`，站点坐标与线路在 `routes.js`。构建时合并为一份独立网页，主站按需加载。请勿手改 `public/apps/ai-chronicle/`。
 - 单独撤下一个实验只会移除相应的实验室入口。作品或任一实验仍公开时，完整展览仍可通过独立网址浏览。要下架整套内容，将作品和三个实验都改为草稿后发布。
 

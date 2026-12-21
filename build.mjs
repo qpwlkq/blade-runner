@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto'
 import {generateSite} from './library.mjs'
 import {generateLabs,catalogVersion} from './experiments.mjs'
 import {build} from 'esbuild'
+import {buildModelTimeline} from './src/model-timeline/build.mjs'
 import {buildChronicle} from './src/chronicle/build.mjs'
 import {directoryHTML,publicFeeds} from './scripts/directory.mjs'
 
@@ -45,5 +46,6 @@ if(!plates){
   await import('./build-lab.mjs')
   const feeds=publicFeeds()
   await buildChronicle(feeds)
+  await buildModelTimeline(feeds)
   fs.writeFileSync('public/directory.html',directoryHTML(feeds))
 }

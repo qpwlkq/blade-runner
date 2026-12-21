@@ -1,0 +1,58 @@
+bert|20181011|BERT|语言理解|论文|预训练|猜一个被遮住的词，需要同时读它的左边和右边。|Google 把双向上下文用在预训练里。随后只加很小的任务层，就能把同一个编码器用在问答和句子关系判断上。|p:1810.04805
+t5|20191023|T5|文本生成|论文|预训练|把分类、翻译和摘要都写成一段文字进、一段文字出。|任务名称成为输入的一部分，输出可以是标签，也可以是一整段译文。论文系统比较了数据、模型规模与迁移方法。|p:1910.10683
+electra|20200323|ELECTRA|语言理解|论文|预训练|把被替换的词偷偷放回原句，让模型找出它们。|小生成器负责提出似是而非的替换词，判别器检查每个位置。这样一句话中能提供训练信号的位置更多。|p:2003.10555
+bigbird|20200728|BigBird|语言理解|论文|长上下文|把注意力连线变稀疏，腾出空间来读更长的文档。|附近词、少量全局位置与随机连接共同组成注意力图。论文用长文问答、摘要等任务检验这种取舍。|p:2007.14062
+switch|20210111|Switch Transformer|稀疏模型|论文|混合专家|每个词只被送去一个专家网络。|研究团队把稀疏路由简化到每个词只选一位专家，尝试在不同比例的计算预算下扩充总参数，最大实验超过万亿参数。|p:2101.03961|moe
+gopher|20211208|Gopher|DeepMind 语言模型|论文|预训练|当模型扩到 2800 亿参数，哪些任务最先受益？|DeepMind 在大量语言任务上比较不同尺寸的模型。阅读理解和事实核查改善明显，数学和逻辑推理的进展则较小。|p:2112.11446
+retro|20211208|RETRO|DeepMind 语言模型|论文|检索|读到下一段之前，先去巨大的资料库查相似片段。|RETRO 以文本块为单位检索近邻，再把查来的上下文送进模型。论文将外部检索和单纯扩充参数放在一起比较。|p:2112.04426|rag
+lamda|20220120|LaMDA|对话模型|论文|对话|怎样判断一句回答既顺口又有事实依据？|这篇论文介绍面向开放对话的模型系列，讨论如何借助外部信息源提高回答的依据性。这里记论文提交日，早期演示在 2021 年。|p:2201.08239
+chinchilla|20220329|Chinchilla|DeepMind 语言模型|论文|训练规模|在相近训练预算下，较小的模型读了更多文字。|700 亿参数的 Chinchilla 使用约四倍于 Gopher 的训练数据。论文重新讨论了固定算力下参数量和训练词元数该如何分配。|p:2203.15556
+palm|20220405|PaLM|PaLM|论文|预训练|Pathways 把一款稠密语言模型扩展到 5400 亿参数。|论文考察少样本学习、代码和多步推理，并展示了在多个 TPU Pod 上训练同一套模型的办法。|p:2204.02311
+palm-2|20230510|PaLM 2|PaLM|正式发布|多语言|在更多语言之间切换，兼顾代码与推理。|Google 在 I/O 大会上介绍从 Gecko 到 Unicorn 的四种规格。较小的版本面向资源有限的设备，其他版本进入多款 Google 产品。|g:technology/ai/google-palm-2-ai-large-language-model
+gemini-1|20231206|Gemini 1.0|Gemini Pro|首次公布|多模态|Ultra、Pro 和 Nano 在同一场发布中出现。|第一代 Gemini 从训练开始就结合文字、图像、音频等信息。Bard 先接入 Pro，Ultra 与设备端的 Nano 各有自己的开放节奏。|g:technology/ai/google-gemini-ai|Gemini Ultra Nano Pro
+gemini-15-pro|20240215|Gemini 1.5 Pro|Gemini Pro|限量预览|长上下文|一口气读进百万词元的长文、音频或视频。|新一代引入混合专家架构。最早开放给部分开发者和企业的预览版把上下文实验推到百万词元量级。|g:technology/ai/google-gemini-next-generation-model-february-2024
+gemma|20240221|Gemma|Gemma|开放权重|轻量|Gemini 的部分技术经验，进入可下载的模型家族。|Gemma 首批提供 2B 和 7B 两个规模，每种都有预训练与指令微调版本，方便开发者在本地运行或继续训练。|g:technology/developers/gemma-open-models
+gemini-15-pro-api|20240409|Gemini 1.5 Pro|Gemini Pro|公开预览|长上下文|百万上下文走出首轮受邀测试。|开发者可以在 Gemini API 中选用 1.5 Pro 预览版，向同一次请求放入很长的材料，再就其中的具体片段提问。|g
+gemini-15-flash|20240510|Gemini 1.5 Flash|Gemini Flash|公开预览|轻量|强调低延迟和高吞吐的 Flash 分支首次进入预览。|开发者日志在这一天记下 1.5 Flash 的预览接口。它把多模态长输入带到需要高频调用的场景中。|g
+gemini-15-pro-001|20240523|Gemini 1.5 Pro-001|Gemini Pro|正式发布|长上下文|第一款稳定版 1.5 Pro 有了固定的版本号。|开发者可指定 001 快照部署应用。这一天的正式发布和随后扩展到两百万上下文是两个时间点。|g
+gemini-15-flash-001|20240523|Gemini 1.5 Flash-001|Gemini Flash|正式发布|轻量|Flash 从预览进入正式可用阶段。|第一个稳定快照与 Pro-001 同日发布。对批量摘要、分类和多媒体问答，应用可以在两种速度与价格之间选择。|g
+gemma-2|20240627|Gemma 2|Gemma|开放权重|通用|新一批开放模型以 9B 和 27B 两种规模登场。|第二代调整了模型架构和训练方式，把重点放在较少硬件上运行。首批两种尺寸之后又扩展到更小的设备。|g:technology/developers/google-gemma-2
+gemini-15-pro-2m|20240627|Gemini 1.5 Pro · 2M|Gemini Pro|版本更新|长上下文|两百万词元上下文结束候补，正式开放。|5 月开始登记的更长窗口在这一天转为正式可用。同一条开发日志还记录了模型执行代码的能力。|g
+gemini-15-pro-002|20240924|Gemini 1.5 Pro-002|Gemini Pro|版本更新|多模态|Pro 更新稳定快照，改进数学和长文处理。|002 可直接通过版本号调用。固定快照与指向最新模型的别名分开，方便生产应用决定何时切换。|g
+gemini-15-flash-002|20240924|Gemini 1.5 Flash-002|Gemini Flash|版本更新|轻量|同日更新的 Flash 也换上 002 编号。|模型仍沿用 1.5 Flash 的命名，固定的 002 后缀能让开发者把新旧两批输出放在同样的问题上复测。|g
+gemini-15-flash-8b|20241003|Gemini 1.5 Flash-8B|Gemini Flash|正式发布|轻量|一个更小的 80 亿参数版本转为稳定可用。|8 月实验分支中的小尺寸模型获得 001 稳定编号。它面向分类、转写、摘要一类重复且调用量大的任务。|g
+gemini-2-flash-exp|20241211|Gemini 2.0 Flash|Gemini Flash|实验版|多模态|第二代率先以 Flash 的实验版对外开放。|新一代开始把多模态输入与工具放在同一次工作流里。此时接口仍标为实验版，稳定快照在次年 2 月推出。|g
+gemini-2-thinking|20241219|Gemini 2.0 Flash Thinking|Gemini Flash|实验版|推理|Flash 多了一条先推演、再作答的分支。|这条实验路线在回答时投入额外计算，尝试处理包含多步推理的题目。后来的 2.5 系列把思考带入主力型号。|g
+gemini-2-flash|20250205|Gemini 2.0 Flash|Gemini Flash|正式发布|多模态|第二代 Flash 获得 001 稳定快照。|这次正式开放的接口可以读多种输入，输出为文本。原生生成图像和实时语音后来通过各自的版本开放。|g
+gemini-2-pro|20250205|Gemini 2.0 Pro|Gemini Pro|实验版|编程|同一天，更大的 Pro 仍处在实验阶段。|开发者可以尝试 02-05 实验快照，重点测试编程和复杂指令。2.0 世代的 Pro 与 Flash 走出了不同的发布节奏。|g
+gemini-2-lite|20250225|Gemini 2.0 Flash-Lite|Gemini Flash-Lite|正式发布|轻量|Flash 又分出一条为大批量调用准备的轻量线。|Flash-Lite 结束预览，成为稳定接口。延迟和每次调用的开销是这条型号线的重要取舍。|g
+gemma-3|20250312|Gemma 3|Gemma|开放权重|多模态|一套模型从十亿参数延伸到 270 亿参数。|Gemma 3 包含 1B、4B、12B 和 27B。后三个尺寸还能读图，让开发者也能在本地处理图片和文字交错的输入。|g:technology/developers/gemma-3
+gemini-25-pro-exp|20250325|Gemini 2.5 Pro|Gemini Pro|实验版|推理|思考成为新一代 Pro 默认开启的步骤。|03-25 实验版公开测试。面对需要多步推演的题目，模型会先处理内部推理，再生成给用户看的答案。|g
+gemini-25-flash-preview|20250417|Gemini 2.5 Flash|Gemini Flash|公开预览|推理|应用可以给 Flash 的思考过程设预算。|推理进入轻量线后，开发者可以根据任务给出计算预算，让简单问答和复杂分析采用不同的回答节奏。|g
+gemini-25-pro-0506|20250506|Gemini 2.5 Pro 05-06|Gemini Pro|公开预览|编程|新版预览把改动集中在代码和函数调用。|此前的 03-25 预览别名也会指向新版本。这个细节会影响开发者复测同一组提示词时看到的结果。|g
+gemini-25-pro-0605|20250605|Gemini 2.5 Pro 06-05|Gemini Pro|公开预览|推理|稳定版前，Pro 再更新一次预览快照。|06-05 接在 05-06 之后，继续改进复杂推理。开发者能在正式切换前单独测试这次模型更新。|g
+gemini-25-pro|20250617|Gemini 2.5 Pro|Gemini Pro|正式发布|推理|连续几轮预览后，2.5 Pro 转为稳定服务。|正式接口去掉日期与预览后缀，并提供自适应思考。开发者可以把测试阶段的工作流迁到稳定名称下。|g
+gemini-25-flash|20250617|Gemini 2.5 Flash|Gemini Flash|正式发布|推理|Flash 与 Pro 一同结束预览。|Flash 把推理预算的选择带入面向大量请求的应用。当天还有更小的 Flash-Lite 进入预览。|g
+gemini-25-lite|20250722|Gemini 2.5 Flash-Lite|Gemini Flash-Lite|正式发布|轻量|2.5 家族最轻量的分支正式开放。|在 Pro 和 Flash 之后，Flash-Lite 也获得稳定型号。目标是尽量压低摘要、翻译和结构化提取的单次开销。|g
+nano-banana|20250826|Gemini 2.5 Flash Image|Gemini 图像|公开预览|图像|第一代「Nano Banana」让人可以边聊边改图。|模型支持生成和编辑图像。用户可以保留一张图中的主体，继续用自然语言要求更换场景或修改局部。|g|Nano Banana 香蕉
+gemini-cu|20251007|Gemini 2.5 Computer Use|Gemini 操作|公开预览|智能体|模型通过看屏幕来决定下一次点击和输入。|预览版根据界面截图提出一连串操作。应用负责执行，再把操作后的画面交回模型，形成循环。|g
+gemini-3-pro|20251118|Gemini 3 Pro|Gemini Pro|公开预览|多模态|第三代从 Pro 预览版起步。|这一次的变化集中在多模态推理、编程和智能体任务。视觉信息可以和要求、代码一起参与后续行动的规划。|g
+banana-pro|20251120|Gemini 3 Pro Image|Gemini 图像|公开预览|图像|相隔两天，图像分支也进入第三代。|Nano Banana Pro 采用 Gemini 3 Pro Image 预览接口，面向更复杂的画面编排、图中文字和多张参考图的组合。|g|Nano Banana Pro 香蕉
+gemini-3-flash|20251217|Gemini 3 Flash|Gemini Flash|公开预览|多模态|从画面看懂空间关系，再快速决定下一步。|第三代 Flash 预览强调视觉和空间推理，同时改善编程与工具协作，供更看重响应时间的应用试用。|g
+gemini-31-pro|20260219|Gemini 3.1 Pro|Gemini Pro|公开预览|推理|Pro 更新到 3.1，另开一个面向自定义工具的入口。|通用接口与 customtools 接口在同日上线。后者专门处理工具较多、需要优先选用自定义函数的工作流。|g
+banana-2|20260226|Gemini 3.1 Flash Image|Gemini 图像|公开预览|图像|Nano Banana 2 把重点移到快速、批量出图。|这次图像更新挂在 3.1 Flash 名下。对照上一版 Pro Image，可以看到图像分支在质量和出图速度之间的不同选择。|g|Nano Banana 2 香蕉
+gemini-31-lite-pre|20260303|Gemini 3.1 Flash-Lite|Gemini Flash-Lite|公开预览|轻量|第三代中第一次出现 Flash-Lite。|这款预览型号为需要短延迟和大吞吐的应用准备。模型名里保留 preview，直到 5 月稳定版本到来。|g
+gemma-4|20260402|Gemma 4|Gemma|API 上线|通用|新一代 Gemma 的两款指令模型进入 Gemini API。|开发者可以通过 AI Studio 和 API 使用 26B-A4B 与 31B 两款型号。这里按 Google 的接口日志记录。|g
+gemini-31-lite|20260507|Gemini 3.1 Flash-Lite|Gemini Flash-Lite|正式发布|轻量|两个月的预览之后，3.1 轻量版转为正式可用。|稳定别名去掉了 preview。开发者把批处理工作切到长期使用的接口时，可以据此区分两个日期。|g
+gemini-35-flash|20260519|Gemini 3.5 Flash|Gemini Flash|正式发布|智能体|3.5 Flash 关注连续多轮的编程和工具操作。|这款型号直接以稳定接口亮相。同期 Google 还开启托管智能体的公开预览，让多步任务可以在服务端持续执行。|g
+gemini-36-flash|20260721|Gemini 3.6 Flash|Gemini Flash|正式发布|编程|代码和行动规划之外，任务消耗的词元数也成了重点。|这次迭代强调完成同一任务时的词元效率，同时下调相较 3.5 Flash 的价格。|g
+gemini-35-lite|20260721|Gemini 3.5 Flash-Lite|Gemini Flash-Lite|正式发布|轻量|与 3.6 Flash 同日，轻量线更新到 3.5。|两个稳定接口的代际编号不同。处理大量短请求时可以单独选用 3.5 Flash-Lite，按调用量衡量成本。|g
+gemini-37-flash|20260813|Gemini 3.7 Flash|Gemini Flash|正式发布|编程|这次 Flash 主要更新软件工程和网页开发能力。|Google 把改动落在实际编程与智能体工作流上。它延续 3.6 的快速发布节奏，直接以稳定型号供开发者使用。|g
+gemini-38-flash|20260902|Gemini 3.8 Flash|Gemini Flash|正式发布|智能体|Flash 把任务跨度拉长到多步工程和企业流程。|在连续读取工程、行动和检查结果的过程中，模型需要保持较早的任务目标。3.8 的发布说明将这类长期任务列为重点。|g
+gemini-38-live|20260915|Gemini 3.8 Live|Gemini Live|正式发布|实时语音|实时对话有了快速响应与延长思考两个版本。|原生音频理解、实时多模态对话和调用工具汇入 Live API。开发者可按延迟要求选标准版或 Extended Thinking。|g
+gemini-4-argon|20261013|Gemini 4 Argon|Gemini 4|正式发布|推理|第四代用元素名称区分分支，Argon 首先登场。|首发型号面向复杂编程、智能体、数学和科学任务。API 名称中保留数字 4 和代号 Argon。|g|氩
+gemini-4-carbon|20261110|Gemini 4 Carbon|Gemini 4|正式发布|推理|Carbon 面向长时间运行的编程与研究任务。|发布说明同时提到多模态知识工作、科学推理和安全防御。它在 Argon 之后扩展了第四代的推理型号。|g|碳
+gemini-4-hydrogen|20261112|Gemini 4 Hydrogen|Gemini 4|正式发布|轻量|两天后，日常编程有了更轻快的第四代选择。|Hydrogen 把速度和效率放在前面，首发也向免费层开放。Carbon 与 Hydrogen 各自有独立的模型标识。|g|氢
+gemini-4-neon|20261118|Gemini 4 Neon|Gemini 4|正式发布|通用|第四个元素代号，关注把一项任务从头做到尾的时间。|Neon 以稳定接口发布。它把执行一连串动作的总耗时作为重点，和同月的 Carbon、Hydrogen 并列。|g|氖
+gemini-4-live|20261202|Gemini 4 Live|Gemini Live|正式发布|实时语音|快速对话和后台思考合在一个实时接口里。|开发者可以通过思考等级控制首段语音的等待时间，也可以让模型在持续的对话里花更多时间推理。|g
+banana-3|20261208|Nano Banana 3|Gemini 图像|正式发布|图像|新一版图像模型直接以 Nano Banana 命名。|Google 把第三代图像生成与编辑接口开放给付费层，支持 Interactions 和 generateContent 两种调用方式。|g|Gemini Nano Banana 3 香蕉

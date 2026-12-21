@@ -1,5 +1,7 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
+import {publicFeeds} from '../scripts/directory.mjs'
+import {buildCatalog} from '../src/catalog.js'
 const b=await chromium.launch({channel:'chrome',args:['--mute-audio','--enable-unsafe-swiftshader']})
 const base=process.env.BASE||'http://127.0.0.1:43185/'
 const url=process.env.STATIC?new URL('../public/index.html',import.meta.url).href:base+'site/'
@@ -21,7 +23,10 @@ async function run(width,height){
  await p.goto(url+'#works')
  await p.locator('.filmstrip button').first().waitFor()
  await shot('shelf')
- await click('.gallery-links a[href="#work/shise"]')
+ const selected='.gallery-links a[href="#work/shise"]'
+ const works=buildCatalog(publicFeeds()).works
+ for(let i=0;i<works.length&&!await p.locator(selected).count();i++)await click('#after-work')
+ await click(selected)
  await p.locator('.app-cover img').first().waitFor()
  await shot('product')
  assert.equal(await p.locator('.app-articles a').count(),2)
@@ -45,7 +50,9 @@ async function run(width,height){
  await click('.cover-plate a')
  await click('.app-nav a[href="#collection"]')
  await click('[data-type="3"]')
- assert.equal(await p.locator('#prints a:visible').count(),1)
+ const software=works.filter(w=>w.app&&!w.app.exhibition).map(w=>'#'+w.id)
+ assert.ok(software.includes('#work/shise'))
+ assert.deepEqual(await p.locator('#prints a:visible').evaluateAll(links=>links.map(a=>a.hash)),software)
  await p.close()
  console.log(width,'ok')
 }

@@ -136,7 +136,7 @@ async function check(width,height){
      await title(w)
      await images('#page')
      if(w.app)assert.deepEqual(await q('.app-articles a').evaluateAll(list=>list.map(a=>a.hash)),w.app.articles.map(a=>'#'+a.id))
-     if(w.app?.exhibition)await checkExhibition(page)
+     if(w.app?.exhibition)await checkExhibition(page,w.app.url)
      if(w.film)assert.equal(await q('video').getAttribute('src'),null)
      await page.goBack()
      await show('#prints')

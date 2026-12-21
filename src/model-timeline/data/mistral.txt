@@ -1,0 +1,24 @@
+mistral-7b|20230927|Mistral 7B|Mistral|开放权重|轻量|一家法国团队用一款七十亿级模型起步。|首款权重采用 Apache 2.0 许可，并用滑动窗口注意力等方法控制推理开销，方便开发者在有限资源下部署。|mi:announcing-mistral-7b
+mixtral|20231211|Mixtral 8×7B|Mixtral|开放权重|混合专家|八位专家中，每个词元只选两位参与计算。|Mixtral 让模型拥有更大的总容量，同时控制每一步的计算量。这里按解释模型结构与权重的官方文章日期记录。|mi:mixtral-of-experts|8x7b
+mistral-large|20240226|Mistral Large|Mistral Large|API 上线|通用|Mistral 推出面向复杂推理的旗舰接口。|Large 支持多种欧洲语言和函数调用，并与更轻的 Small 共同进入开发者平台。|mi:mistral-large
+mixtral-22|20240417|Mixtral 8×22B|Mixtral|开放权重|混合专家|第二款 Mixtral 继续以八位专家组成网络。|模型扩展到约 1410 亿总参数，每个词元激活约 390 亿。新一代也扩大了长输入的处理范围。|mi:mixtral-8x22b|8x22b
+codestral|20240529|Codestral 24.05|Codestral|API 上线|编程|专门的代码模型进入编辑器补全场景。|接口支持生成代码和填补代码中间缺失的部分。给它已有文件的前后文，就能要求补齐中间实现。|mil:codestral-2405-release
+mistral-large-2|20240724|Mistral Large 2|Mistral Large|正式发布|多语言|第二代旗舰把长上下文、编程和多语种放在一起。|123B 模型提供 128K 上下文，支持函数调用。研究和商业部署各有许可安排，下载权重时可以回看原文。|mi:mistral-large-2407
+pixtral|20240917|Pixtral 12B|Pixtral|API 上线|视觉|首代 Pixtral 让 Mistral 应用开始读图。|图像和文字可以穿插在输入里，用于文档、照片以及图表问答。这里按开发者发布日志登记。|mil:pixtral-12b-and-mistral-small-2409-release
+pixtral-large|20241118|Pixtral Large|Pixtral|正式发布|多模态|大尺寸视觉语言模型与 Large 2.1 同日发布。|Pixtral 延续多图理解，把视觉输入连到更大的语言主干，面向图文混合文档和复杂视觉推理。|mil:mistral-large-2-1-and-pixtral-large-release
+mistral-large-21|20241118|Mistral Large 2.1|Mistral Large|版本更新|通用|旗舰文本分支与 Pixtral Large 同时更新。|开发者日志在同一天列出两款模型。需要沿用文字工作流时可选择 Large 2.1，带图输入则可查看 Pixtral。|mil:mistral-large-2-1-and-pixtral-large-release
+mistral-small-3|20250130|Mistral Small 3|Mistral Small|开放权重|轻量|第三代 Small 将低延迟作为主要目标。|24B 的开放模型采用较直接的回答方式，适合强调响应速度而且希望自行部署的应用。|mil:mistral-small-3-release
+mistral-small-31|20250317|Mistral Small 3.1|Mistral Small|开放权重|多模态|同样的 24B 规模，加入图像理解和 128K 输入窗口。|Small 3.1 扩展了前一代的使用边界。现在一份含截图、表格和文字的材料可以放进同一段上下文。|mil:mistral-small-3-1-release
+mistral-mid-3|20250507|Mistral Medium 3|Mistral Medium|正式发布|多模态|Medium 更新到第三代，为企业应用提供中间档。|这款模型把多模态理解、代码和专业文档处理结合起来，定位在轻量部署与高性能旗舰之间。|mil:mistral-medium-3-release
+devstral|20250521|Devstral Small 1.0|Devstral|开放权重|编程|软件工程智能体可以读取项目、修改文件、再看测试结果。|这款与 All Hands AI 合作推出的模型面向真实代码库中的问题修复，强调跨多个文件完成任务。|mil:devstral-small-release
+magistral|20250610|Magistral Small / Medium|Magistral|正式发布|推理|Mistral 的推理系列第一次成对出现。|Small 提供可下载权重，Medium 通过服务提供。两者都针对需要分步骤思考的复杂问题。|mil:magistral-medium-and-small-release
+mistral-small-32|20250620|Mistral Small 3.2|Mistral Small|版本更新|指令跟随|Small 修正多轮指令、重复回答和函数调用中的问题。|开发者日志在这一天记下版本发布。稳定 API 又过三天才开放，两个节点可以分开追踪。|mil:mistral-small-3-2-release
+mistral-small-32-api|20250623|Mistral Small 3.2|Mistral Small|API 上线|指令跟随|3.2 更新进入正式 API。|与 6 月 20 日的版本发布对应，这一天的条目明确说明可以通过接口使用，适合用来核对服务迁移时间。|mil:mistral-small-3-2-api-available
+voxtral|20250715|Voxtral|Voxtral|正式发布|语音|音频模型和转录接口一同发布。|这组模型既可以把录音写成文字，也可针对其中的语音内容回答问题，让音频参与摘要和检索。|mil:voxtral-audio-models-and-transcription-api
+magistral-12|20250917|Magistral 1.2|Magistral|版本更新|多模态|推理线升级到 1.2，同时加入视觉输入。|Small 和 Medium 一起更新，让图表、图片和文档也能参与需要多步推理的任务。|mil:magistral-1-2-multimodal-reasoning-release
+mistral-large-3|20251202|Mistral Large 3|Mistral Large|开放权重|混合专家|旗舰改用混合专家结构，与小型家族同日推出。|Large 3 采用稀疏架构并支持图像输入。同期的 Ministral 3 提供多种更适合边缘设备的尺寸。|mil:mistral-large-3-and-ministral-3-release
+devstral-2|20251209|Devstral 2|Devstral|开放权重|编程|第二代 Devstral 同时提供大、小两个工程型号。|Devstral 2 和 Small 2 分别面向复杂仓库任务和较小规模部署，继续关注跨文件修改与验证。|mil:devstral-2-and-devstral-small-2-release
+mistral-small-4|20260316|Mistral Small 4|Mistral Small|正式发布|多模态|Small 的第四代把推理、编程与视觉能力汇到一起。|同一个型号可按任务选择思考力度。短问题和需要多步检查的代码任务可以共用这款模型。|mil:mistral-small-4-release
+mistral-mid-35|20260428|Mistral Medium 3.5|Mistral Medium|正式发布|智能体|Medium 3.5 进一步面向长任务和软件工程。|团队把推理和工具使用结合，面向需要跨多轮读取项目、调用工具再交付结果的工作流。|mil:mistral-medium-3-5-release
+mistral-large-4|20261006|Mistral Large 4|Mistral Large|公开预览|推理|Large 4 通过公开预览进入开发平台。|这条记录采用公开预览的日期。开发者可测试新一代的推理能力，后续的配置更新继续记在同一份发布日志里。|mil:mistral-large-4-public-preview
+voxtral-3|20261020|Voxtral 3|Voxtral|公开预览|语音|第三代音频家族进入公开预览。|Mistral 在新一代 Large 之后更新了专门的音频模型。对于转写和声音理解应用，这条线有自己的发布节奏。|mil:voxtral-3-audio-family-release

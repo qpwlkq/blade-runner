@@ -32,3 +32,4 @@ tests/director-*/
 
 # The public AI timeline is built from src/chronicle, including in GitHub Actions.
 /public/apps/ai-chronicle/
+/public/apps/model-timeline/

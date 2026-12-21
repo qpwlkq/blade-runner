@@ -1,0 +1,35 @@
+ds-llm|20240105|DeepSeek LLM|DeepSeek V|论文|预训练|7B 和 67B 两个规模，放在同一项扩展实验中。|论文报告中英双语预训练、基座和对话版本。这里记下论文首版日期，早期权重与代码的出现时间可能更早。|p:2401.02954
+ds-coder|20240125|DeepSeek Coder|DeepSeek Coder|论文|编程|用项目级代码训练，让补全看到多个文件。|论文介绍从 1.3B 到 33B 的编程模型和中间填空训练。此处采用论文公开日，代码仓库在此之前已有活动。|p:2401.14196
+ds-math|20240205|DeepSeekMath 7B|DeepSeek Math|论文|推理|从代码模型出发，再用数学语料和强化学习训练。|论文提出 GRPO，用同一问题的一组候选答案作为相对参照。这是理解后来 R1 训练路线的一条线索。|p:2402.03300|DeepSeek Math GRPO
+ds-vl|20240308|DeepSeek-VL|DeepSeek VL|论文|多模态|把网页、表格和文档截图纳入视觉语言理解。|模型采用混合视觉编码方案，面对自然照片和需要读小字的图像时兼顾不同分辨率。|p:2403.05525
+ds-v2|20240507|DeepSeek-V2|DeepSeek V|论文|预训练|用混合专家和潜在注意力降低推理时的资源开销。|论文报告模型总参数 236B，每个 token 激活约 21B。多头潜在注意力 MLA 压缩了长上下文推理时要缓存的信息。|p:2405.04434|DeepSeek V2 MLA
+ds-v2-0517|20240517|DeepSeek-V2-0517|DeepSeek V|版本更新|结构化输出|更新指令遵循与 JSON 输出。|聊天 API 在不更换入口名称的情况下升级了底层模型。固定到日期的记录可以解释同一个接口为何表现不同。|ds
+ds-coder-v2|20240614|DeepSeek-Coder-V2-0614|DeepSeek Coder|API 上线|编程|代码接口切换到第二代 Coder。|API 日志记录了 deepseek-coder 在这一天更换底层版本。这里按实际接口变动计时。|ds|DeepSeek Coder V2
+ds-v2-0628|20240628|DeepSeek-V2-0628|DeepSeek V|版本更新|推理|第二代聊天模型的数理能力继续迭代。|发布记录重点列出推理任务的变化。它沿用 deepseek-chat 入口，与 5 月版分开记录。|ds
+ds-coder-0724|20240724|DeepSeek-Coder-V2-0724|DeepSeek Coder|版本更新|编程|独立的代码模型再更新一次。|这个快照仍由专门的 deepseek-coder 接口提供。到了 9 月，代码与通用聊天支线将发生合并。|ds
+ds-v25|20240905|DeepSeek-V2.5|DeepSeek V|正式发布|编程|原本分开的聊天模型与代码模型会合了。|V2 Chat 和 Coder V2 的能力合并。无论使用当时的聊天还是代码模型名，后端都指向这次更新。|ds
+r1-lite|20241120|DeepSeek-R1-Lite-Preview|DeepSeek R1|公开预览|推理|在正式版 R1 之前，先开放一个可以尝试的轻量预览。|它把复杂问题的多步推理带到对话产品。这里标注预览，完整 R1 与可下载权重要等到次年 1 月。|https://www.deepseek.com/en/news/r1-lite-preview/|R1 Lite
+ds-v25-1210|20241210|DeepSeek-V2.5-1210|DeepSeek V|版本更新|编程|V2.5 在年末更新了数学和代码表现。|仍通过原有聊天接口使用。16 天后，新的 V3 接替了这款带日期的快照。|ds
+ds-vl2|20241213|DeepSeek-VL2|DeepSeek VL|论文|多模态|视觉支线采用混合专家，适应更多形状的图片。|论文提出动态切图来处理不同宽高比的输入，重点覆盖文字识别、图表理解和画面中的目标定位。|p:2412.10302
+ds-v3|20241226|DeepSeek-V3|DeepSeek V|开放权重|预训练|671B 总参数，每个 token 激活约 37B。|这代混合专家模型支持多 token 预测，公开了基础和对话模型的权重。随后 R1 系列从 V3 基座继续训练。|https://api-docs.deepseek.com/news/news1226/
+r1-zero|20250120|DeepSeek-R1-Zero|DeepSeek R1|开放权重|推理|跳过前置的监督微调，直接用大规模强化学习研究推理。|模型在训练过程中出现反思和自我检查，也出现可读性不足和语言混杂等问题。它和 R1 在同一天公开。|gh:deepseek-ai/DeepSeek-R1|DeepSeek R1 Zero
+r1|20250120|DeepSeek-R1|DeepSeek R1|开放权重|推理|把强化学习训练出的推理模型、权重和六款蒸馏模型一起交给开发者。|与 R1-Zero 相比，R1 加入冷启动数据与多阶段训练，改善推理文本的可读性。同期开放的六个蒸馏版本基于 Qwen 和 Llama，规模从 1.5B 跨到 70B。|https://api-docs.deepseek.com/news/news250120/|深度求索 R1 deepseek-reasoner
+r1-distill-q|20250120|R1-Distill-Qwen|R1 蒸馏|开放权重|推理|把 R1 的推理样本用于训练四种大小的 Qwen 模型。|公开规格包括 1.5B、7B、14B、32B。它们以 Qwen 系列为底座，名称中的 R1 指明蒸馏来源。|gh:deepseek-ai/DeepSeek-R1|DeepSeek R1 Distill Qwen 1.5B 7B 14B 32B
+r1-distill-l|20250120|R1-Distill-Llama|R1 蒸馏|开放权重|推理|同一批蒸馏模型中的另外两款采用 Llama 底座。|8B 与 70B 两款权重和四款 Qwen 蒸馏版一起发布。它们与完整 R1 的规模、底座都不同。|gh:deepseek-ai/DeepSeek-R1|DeepSeek R1 Distill Llama 8B 70B
+janus|20250127|Janus-Pro|DeepSeek VL|开放权重|多模态|在同一框架里做图像理解和图像生成。|Janus-Pro 延续了视觉编码分路的设计，通过调整训练流程、数据和规模来改进看图与生成。|gh:deepseek-ai/Janus
+ds-v3-0324|20250324|DeepSeek-V3-0324|DeepSeek V|版本更新|推理|更新通用聊天模型的推理和前端代码能力。|当时的 deepseek-chat 升级到这款快照。推理专用接口 deepseek-reasoner 则仍属于 R1 这一支。|ds
+r1-0528|20250528|DeepSeek-R1-0528|DeepSeek R1|版本更新|工具调用|R1 改进复杂推理，并增加 JSON 输出和函数调用。|开发者可以要求模型按固定结构返回字段，也能让它选择外部函数和参数。官方还报告了前端编程体验的改进，以及回答中虚构内容的减少。|https://api-docs.deepseek.com/news/news250528/|R1 0528
+ds-v31|20250821|DeepSeek-V3.1|DeepSeek V|正式发布|推理|思考与直接回答汇入同一个混合模型。|deepseek-chat 指向非思考模式，deepseek-reasoner 指向思考模式。追踪旧接口时这里是一个重要分界。|https://api-docs.deepseek.com/news/news250821/
+ds-terminus|20250922|DeepSeek-V3.1-Terminus|DeepSeek V|版本更新|智能体|修正中英混杂，并改善代码与搜索助手的表现。|模型名称沿用 3.1，更新集中在跨语言一致性和实际工具流程。七天后又出现了 3.2 的实验版。|https://www.deepseek.com/en/news/v3-1-terminus/
+ds-exp|20250929|DeepSeek-V3.2-Exp|DeepSeek V|实验版|长上下文|先用实验版验证新的稀疏注意力机制。|DeepSeek Sparse Attention 让模型挑选更相关的历史位置参与计算，主要目标是降低长序列的计算开销。|https://api-docs.deepseek.com/news/news250929/|DSA
+ds-ocr|20251021|DeepSeek-OCR|DeepSeek VL|论文|多模态|把一页密集文字当作图像输入，研究视觉压缩。|这篇工作讨论使用较少视觉 token 恢复长文内容的可能性。日期以论文首版公开为准。|p:2510.18234|OCR
+ds-v32|20251201|DeepSeek-V3.2|DeepSeek V|正式发布|智能体|思考过程可以与工具使用协作。|它接替此前的实验版本，并保留思考与非思考两条调用路径，适合需要多次查资料或执行工具的任务。|https://api-docs.deepseek.com/news/news251201/
+ds-speciale|20251201|DeepSeek-V3.2-Speciale|DeepSeek V|限定开放|推理|与标准版同日出现，专门投入更多计算解决难题。|这个高计算分支强调数学、竞赛和推理，首发采用临时 API 入口，工具支持与常规版不同。|https://api-docs.deepseek.com/news/news251201/
+ds-v4-pro|20260424|DeepSeek-V4-Pro|DeepSeek Pro|公开预览|长上下文|第四代 Pro 预览开放，支持百万 token 上下文。|公告列出 1.6T 总参数和 49B 激活参数，网页专家模式与接口同步开放，并提供开放权重。|https://api-docs.deepseek.com/news/news260424/
+ds-v4-flash|20260424|DeepSeek-V4-Flash|DeepSeek Flash|公开预览|轻量|同一代还推出更小、更快的百万上下文版本。|Flash 预览版总参数为 284B，每次激活 13B。它和 Pro 共同构成 V4 的双型号首发。|https://api-docs.deepseek.com/news/news260424/
+ds-v4-flash-0731|20260731|DeepSeek-V4-Flash · 07/31|DeepSeek Flash|版本更新|智能体|Flash 的新版本通过原有 API 进入公测。|发布记录保留原有调用名称。这里采用更新日标识快照，方便与 4 月预览版区分。|ds
+ds-v4-pro-0813|20260813|DeepSeek-V4-Pro-0813|DeepSeek Pro|正式发布|智能体|Pro 结束预览，正式版覆盖网页、应用与 API。|开发者仍通过 deepseek-v4-pro 调用。发布日期区分预览与正式版，即使它们共用接口名称。|ds
+ds-v4-vision|20260821|DeepSeek-V4-Flash-Vision-Exp|DeepSeek Flash|实验版|多模态|Flash 先分出一条实验性的视觉理解支线。|模型可以结合图像完成任务，API 面向开发者开放。它保留了 Flash 的文字处理能力。|ds
+ds-v41|20260910|DeepSeek-V4.1-Flash|DeepSeek Flash|正式发布|多模态|原生视觉理解进入新一代 Flash。|相比此前单独的视觉实验版，4.1 把图像理解放进主模型，可用于读取截图、文档和图表。|https://api-docs.deepseek.com/news/news260910/
+ds-v41-1017|20261017|DeepSeek-V4.1-Flash-1017|DeepSeek Flash|版本更新|智能体|V4.1 Flash 更新了网页、移动端和接口的底层模型。|十月快照与搜索接口公告同日发布。追踪应用内的表现变化时，需把模型本身与新增服务分开看。|ds
+ds-v41-1214|20261214|DeepSeek-V4.1-Flash-1214|DeepSeek Flash|版本更新|电脑操作|并行调用工具，减少长任务里串行等待的时间。|更新重点是长时间自主操作电脑和从零搭建项目，也强调在相近输出长度下加快任务完成速度。|ds

@@ -1,0 +1,11 @@
+roberta|20190726|RoBERTa|FAIR|论文|预训练|保持 BERT 的主要结构，重新审视训练方式。|Facebook AI 与华盛顿大学研究者改变训练时长、数据规模和遮词方式，发现训练方法本身能显著影响表现。|p:1907.11692
+bart|20191029|BART|FAIR|论文|预训练|打乱句子、遮掉一段文字，再训练模型把原文修好。|编码器先理解被破坏的文本，解码器从左到右重建原文。这种去噪训练也适用于摘要和翻译。|p:1910.13461
+llama-1|20230224|LLaMA|Llama|限定开放|预训练|第一代 LLaMA 面向研究者开放申请。|Meta 介绍 7B、13B、33B 和 65B 四种规模，采用按申请授予的研究许可。获取权重与商业使用的条件后来随版本改变。|https://ai.meta.com/blog/large-language-model-llama-meta-ai/|Llama 1
+llama-2|20230718|Llama 2|Llama|开放权重|通用|对话模型和基座一起向更多开发者开放。|7B、13B 和 70B 同时出现，按 Llama 2 的社区许可支持研究及符合条件的商业用途。|https://about.fb.com/news/2023/07/llama-2/
+llama-3|20240418|Llama 3|Llama|开放权重|通用|第三代以 8B 和 70B 两个尺寸打头阵。|预训练和指令版本同时发布，团队调整分词器、训练数据和后训练方式。更大的 405B 在 3.1 时亮相。|https://ai.meta.com/blog/meta-llama-3/
+llama-31|20240723|Llama 3.1|Llama|开放权重|长上下文|405B 加入家族，上下文扩展到 128K。|这一批还更新 8B 与 70B，支持更多语言。小尺寸和旗舰拥有相同量级的上下文窗口。|https://ai.meta.com/blog/meta-llama-3-1/|405b 70b 8b
+llama-32|20240925|Llama 3.2|Llama|开放权重|多模态|一条路线去端侧，另一条开始看图。|1B 和 3B 是适合资源有限设备的文字模型。11B、90B 视觉型号则能针对图表和照片展开问答。|https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/
+llama-33|20241206|Llama 3.3 70B|Llama|开放权重|指令跟随|这次 3.3 更新聚焦单一的 70B 指令型号。|模型卡明确列出 70B Instruct 的发布日期。它延续多语言、长上下文和工具调用能力，便于与 3.1 的同尺寸版本比较。|hf:meta-llama/Llama-3.3-70B-Instruct
+llama-4-scout|20250405|Llama 4 Scout|Llama|开放权重|长上下文|第四代量产型号采用混合专家结构。|Scout 有 16 位专家，每次激活约 170 亿参数，提供千万词元级的上下文窗口。它与 Maverick 同日亮相。|hf:meta-llama/Llama-4-Scout-17B-16E-Instruct
+llama-4-maverick|20250405|Llama 4 Maverick|Llama|开放权重|多模态|同样的激活参数量，Maverick 选择更多专家。|128 位专家、每次约 170 亿激活参数，原生处理文字与图像。两款 Llama 4 可按长上下文和多模态任务需求选用。|hf:meta-llama/Llama-4-Maverick-17B-128E-Instruct
+muse-spark|20260408|Muse Spark|Muse|首次公布|多模态|Meta Superintelligence Labs 首次推出 Muse 系列模型。|Muse Spark 以多模态理解和推理为重点，率先进入 Meta AI 的应用与网站，并通过受限预览向部分合作伙伴提供接口。|https://about.fb.com/news/2026/04/introducing-muse-spark-meta-superintelligence-labs/

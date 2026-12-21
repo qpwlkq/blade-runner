@@ -1,0 +1,36 @@
+claude-1|20230314|Claude 1|Claude|首次公布|对话|Anthropic 把 Claude 带给首批合作方。|首发介绍包括聊天、摘要、文档问答和写代码。此时通过合作伙伴、聊天界面与 API 等渠道接触模型。|a:introducing-claude
+instant|20230314|Claude Instant|Instant|首次公布|轻量|Claude 从一开始就有更快、更便宜的版本。|Instant 和主模型同时亮相。两个版本覆盖相似任务，适用场景随等待时间和成本要求变化。|a:introducing-claude
+claude-100k|20230511|Claude · 100K|Claude|版本更新|长上下文|上下文窗口从约 9K 扩展至 100K token。|开发者可以把一本书或许多份文件放在一次对话里。这是输入容量的变化，沿用 Claude 名称。|a:100k-context-windows
+claude-2|20230711|Claude 2|Claude|正式发布|长上下文|更长的回答、更好的代码表现和面向公众的聊天入口。|同日推出的聊天网站测试版先在美国和英国开放，开发者可以通过 API 使用模型。|a:claude-2
+instant-12|20230809|Claude Instant 1.2|Instant|正式发布|轻量|轻量支线吸收了 Claude 2 的部分改进。|重点包括数字处理、数学、编程和推理。它也支持 100K 上下文，可用于处理较长的业务文档。|a:releasing-claude-instant-1-2
+claude-21|20231121|Claude 2.1|Claude|正式发布|长上下文|窗口上限达到 200K token，加入工具使用测试。|长文档问答开始强调在没有依据时承认不知道。开发者也可以提供工具定义，让模型提出调用请求。|a:claude-2-1
+opus-3|20240304|Claude 3 Opus|Opus|正式发布|多模态|Claude 3 分成三个档位，Opus 面向复杂任务。|这一代可以读取照片、技术图表和扫描件。Opus 与 Sonnet 当日开放，Haiku 稍后跟上。|a:claude-3-family|Claude Opus 3
+sonnet-3|20240304|Claude 3 Sonnet|Sonnet|正式发布|多模态|Sonnet 第一次登场，在速度与能力之间寻找平衡。|它随 Opus 一同首发，拥有视觉理解能力，也成为当时免费聊天产品的一种主要入口。|a:claude-3-family|Claude Sonnet 3
+haiku-3|20240313|Claude 3 Haiku|Haiku|正式发布|轻量|Claude 3 三档模型到齐，Haiku 负责低延迟场景。|家族先在 3 月 4 日公布，Haiku 于 3 月 13 日可用，瞄准实时交互、票据分类和内容提取。|a:claude-3-haiku|Claude Haiku 3
+sonnet-35|20240620|Claude 3.5 Sonnet|Sonnet|API 上线|编程|3.5 先更新 Sonnet，让中间档承担更复杂的代码任务。|以开发平台上线日为准。同期推出的 Artifacts 让用户可以在对话旁边直接查看并修改生成的作品。|ant|Claude Sonnet 3.5
+sonnet-35-v2|20241022|Claude 3.5 Sonnet v2|Sonnet|版本更新|电脑操作|同名模型换了快照，电脑操作开始公开测试。|模型读取截图，再建议移动鼠标、单击或输入。与 6 月版区分时，开发者也常用 20241022 指代这次更新。|a:3-5-models-and-computer-use|Claude Sonnet 3.5 20241022
+haiku-35|20241104|Claude 3.5 Haiku|Haiku|API 上线|轻量|早先预告的小模型以文本版本进入接口。|10 月 22 日与新版 Sonnet 一起宣布，11 月 4 日有了实际开放记录。此处按后者计。|ant|Claude Haiku 3.5
+sonnet-37|20250224|Claude 3.7 Sonnet|Sonnet|正式发布|推理|同一个模型可以直接回答，也可以先延长思考。|开发者能给思考过程分配 token 预算。同期发布的 Claude Code 研究预览把它带进命令行。|a:claude-3-7-sonnet|Claude Sonnet 3.7
+opus-4|20250522|Claude Opus 4|Opus|正式发布|编程|Opus 回归，重心放在能持续工作很久的编程任务。|在扩展思考过程中，模型可以把工具结果带回后续推理。它与 Sonnet 4 一同构成第四代阵容。|a:claude-4|Claude 4 Opus
+sonnet-4|20250522|Claude Sonnet 4|Sonnet|正式发布|编程|把编码、推理和更细致的指令跟随带到日常档。|Sonnet 4 保留普通回答与扩展思考两种工作方式。同期 Claude Code 从研究预览转为正式可用。|a:claude-4|Claude 4 Sonnet
+opus-41|20250805|Claude Opus 4.1|Opus|版本更新|编程|改动多个文件时，尽量只碰真正需要修改的地方。|4.1 重点改进智能体任务、实际编程和推理，也强化了从大型代码库追踪问题的能力。|a:claude-opus-4-1|Claude 4.1 Opus
+sonnet-45|20250929|Claude Sonnet 4.5|Sonnet|正式发布|智能体|在代码库和浏览器里，连续执行更长的任务。|这一版面向长时间运行的助手，提升了维持关注、跟进计划和操作电脑的能力。|a:claude-sonnet-4-5|Claude 4.5 Sonnet
+haiku-45|20251015|Claude Haiku 4.5|Haiku|正式发布|轻量|把低延迟的工具使用和编程带到小模型。|适合实时问答或负责一个明确的子任务，也可以与负责整体规划的更大模型配合使用。|a:claude-haiku-4-5|Claude 4.5 Haiku
+opus-45|20251124|Claude Opus 4.5|Opus|正式发布|智能体|旗舰分支引入可调节的 effort，改变完成任务时的计算投入。|新一版聚焦编程、办公和电脑操作。首发标准 API 的百万 token 输入与输出价格分别降至 5 和 25 美元。|a:claude-opus-4-5|Claude 4.5 Opus
+opus-46|20260205|Claude Opus 4.6|Opus|正式发布|长上下文|Opus 首次试水百万 token，可在更大的项目里追踪问题。|首发的百万 token 窗口处于测试阶段。处理大型代码库时，模型能根据任务难度调整思考量。API 还允许它把先前的工作压缩成摘要，给后面的调试留出空间。|a:claude-opus-4-6|Claude 4.6 Opus
+sonnet-46|20260217|Claude Sonnet 4.6|Sonnet|正式发布|电脑操作|更长上下文和更稳定的电脑操作来到 Sonnet。|这一版强调处理表格、多项复杂指令与长流程任务。百万 token 窗口先以测试形式提供。|a:claude-sonnet-4-6|Claude 4.6 Sonnet
+claude-1m|20260313|Claude 4.6 · 1M|Claude|正式开放|长上下文|Opus 4.6 和 Sonnet 4.6 的百万窗口结束测试。|开发接口不再要求使用测试标头。2 月记录的是两款模型首发，这里记录长上下文功能的正式开放。|ant|Claude Opus 4.6 Sonnet 4.6 100万
+mythos-preview|20260407|Claude Mythos Preview|Mythos|限量预览|研究|Mythos 以邀请制的研究预览首次亮相。|通过 Project Glasswing 向特定参与方提供研究访问。获取范围有限，时间线将它和面向普通用户的发布分开标记。|ant
+opus-47|20260416|Claude Opus 4.7|Opus|正式发布|编程|更难的软件工程问题、更细的图像，以及一次分词器变化。|输入图像长边上限提高到 2,576 像素，便于从界面截图和图纸中读取小字。分词器也变了。按官方估算，同一份输入可能消耗上版约 1 至 1.35 倍的 token，具体取决于内容。|a:claude-opus-4-7|Claude 4.7 Opus
+opus-48|20260528|Claude Opus 4.8|Opus|正式发布|智能体|距 4.7 仅 42 天，重点转到协作、长任务推进和结果检查。|官方强调了一个变化，模型会更谨慎地判断自己是否真的完成了工作。Claude Code 同期试推出动态工作流，可以把大项目拆给多个子智能体并行处理，再校验结果。标准费率沿用 4.7 的定价。|a:claude-opus-4-8|Claude 4.8 Opus
+fable-5|20260609|Claude Fable 5|Fable|正式发布|推理|Fable 与 Mythos 同日亮相，前者面向更广的客户。|首版默认百万 token 上下文，最多输出 128K token，自动根据任务调整思考。这里记的是首次开放日。|ant
+mythos-5|20260609|Claude Mythos 5|Mythos|限定开放|研究|Mythos 从预览走向有版本号的限定发行。|首发仅面向 Project Glasswing 参与者。它和 Fable 5 的公开范围不同，尽管出现在同一则平台公告里。|ant
+sonnet-5|20260630|Claude Sonnet 5|Sonnet|正式发布|通用|第五代 Sonnet 同时瞄准编程和日常知识工作。|这一代默认支持百万 token 上下文。发布时采用每百万输入 2 美元、输出 10 美元的介绍价。|a:claude-sonnet-5
+opus-5|20260724|Claude Opus 5|Opus|正式发布|推理|Opus 跨过第五代门槛，默认开启思考。|默认窗口为 1M token，最大输出为 128K token。初始价格与上一款 Opus 4.8 相同。|a:claude-opus-5
+fable-51|20260901|Claude Fable 5.1|Fable|API 上线|智能体|把更多时间花在长程编程、知识工作与研究上。|开发平台在 9 月 1 日记录了这次上线，联合介绍文章在 9 月 15 日刊出。这里沿用平台记录。|ant
+mythos-51|20260901|Claude Mythos 5.1|Mythos|限定开放|研究|Mythos 同步迭代，延续特定项目的访问限制。|开发记录把它和 Fable 5.1 放在同一天，两者都支持百万 token 上下文，适用范围却不同。|ant
+opus-55|20260922|Claude Opus 5.5|Opus|正式发布|智能体|把长程编程和知识工作放进常开的自适应思考。|支持 1M 上下文与 128K 输出。发布时的 API 标准价格调整到每百万输入 4 美元、输出 20 美元。|ac:claude-opus-5-5
+sonnet-55|20260928|Claude Sonnet 5.5|Sonnet|正式发布|通用|Sonnet 5 之后的这次迭代强调任务速度和总开销。|面向常规编码和专业工作，公告中特别比较了与 Sonnet 5 在完成任务所需时间和 token 消耗上的差异。|ac:claude-sonnet-5-5
+haiku-55|20261007|Claude Haiku 5.5|Haiku|正式发布|轻量|小模型继续服务高并发任务，增加浏览器操作和子任务场景。|目标覆盖摘要、提取、分配给子助手的局部工作，以及需要快速反应的网页交互。|ac:claude-haiku-5-5
+fable-52|20261109|Claude Fable 5.2|Fable|正式发布|推理|这一代面向推理密集、需要长时间跟进的技术工作。|联合公告重点讨论软件、金融与科学研究中的复杂任务。Fable 对应面向更广泛用户的一支。|ac:claude-fable-and-mythos-5-2
+mythos-52|20261109|Claude Mythos 5.2|Mythos|限定开放|研究|同一次更新中的验证访问分支。|开发平台明确列出组织验证要求。相同的 5.2 后缀不代表用户可以在两个产品中自由切换。|ant

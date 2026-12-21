@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
-import {chronicle,labURL} from '../src/hosted-labs.js'
+import {chronicle,modelTimeline,labURL} from '../src/hosted-labs.js'
 
 // Follow the real target=_blank link, including the sandbox's popup permissions.
 // Use a context listener because noopener does not expose an opener in every engine.
 async function open(page,anchor,verify){
  const [popup]=await Promise.all([page.context().waitForEvent('page'),anchor.click()])
  try{
-   await popup.locator('html:not(.embedded) #scene>*').first().waitFor()
+   await popup.locator('html:not(.embedded) .backBlog').waitFor()
    assert.equal(await popup.locator('.backBlog').evaluate(a=>a.href),new URL('index.html#home',page.url()).href)
    await verify(popup)
  }finally{await popup.close()}
@@ -24,6 +24,26 @@ export async function checkView(page,view){
  assert.equal(await iframe.getAttribute('src'),labURL(view))
  assert.equal(await iframe.getAttribute('sandbox'),'allow-scripts allow-popups allow-popups-to-escape-sandbox')
  const frame=iframe.contentFrame()
+ if(view.file===modelTimeline){
+   await frame.locator('html.embedded [data-at="opus-47"].selected').waitFor()
+   assert.ok(await frame.locator('html').evaluate(el=>el.scrollWidth<=innerWidth+1&&innerHeight>1))
+   await frame.locator('[data-act="find"]').click()
+   await frame.locator('#query').fill('DeepSeek R1')
+   await frame.locator('[data-act="pick:r1"]').click()
+   await frame.locator('[data-act="span:3"]').click()
+   const full=frame.locator('#openFull')
+   const hash=await full.getAttribute('href')
+   assert.equal(hash,'#timeline/r1?months=3&from=2025-01-01')
+   await open(page,full,async popup=>{
+     assert.equal(popup.url(),new URL(modelTimeline+hash,page.url()).href)
+     await popup.reload()
+     await popup.locator('[data-act="span:3"][aria-pressed=true]').waitFor()
+     assert.equal(await popup.locator('.cal-note h2').textContent(),'DeepSeek-R1')
+     await popup.locator('[data-act="detail"]').click()
+     assert.equal(await popup.locator('.evidence').getAttribute('href'),'https://api-docs.deepseek.com/news/news250120/')
+   })
+   return
+ }
  const {step,marker}=scenarios[view.mode]
  await frame.locator('html.embedded[data-mode="'+view.mode+'"] #scene>section.'+view.mode+' '+marker).waitFor()
  assert.ok(await frame.locator('html').evaluate(el=>el.scrollWidth<=innerWidth+1&&innerHeight>1),view.mode)
@@ -42,8 +62,17 @@ export async function checkView(page,view){
  })
 }
 
-export async function checkExhibition(page){
+export async function checkExhibition(page,file=chronicle){
  await open(page,page.locator('.app-launch'),async popup=>{
+   if(file===modelTimeline){
+     await popup.locator('[data-at="opus-47"].selected').waitFor()
+     assert.equal(popup.url(),new URL(modelTimeline+'#timeline/opus-47',page.url()).href)
+     await popup.locator('[data-act="series"]').click()
+     for(const id of ['opus-46','opus-47','opus-48'])await popup.locator('[data-act="pick:'+id+'"]').waitFor()
+     await popup.locator('[data-act="pick:opus-48"]').click()
+     assert.equal(await popup.locator('.cal-note h2').textContent(),'Claude Opus 4.8')
+     return
+   }
    assert.equal(popup.url(),new URL(chronicle+'#foyer',page.url()).href)
    for(const mode of Object.keys(scenarios)){
      await popup.locator('[data-portal="'+mode+'"]').click()

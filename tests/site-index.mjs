@@ -4,6 +4,12 @@ import {buildCatalog,readFeed} from '../src/catalog.js'
 import {hostedLab,labURL} from '../src/hosted-labs.js'
 
 // Only exact, first-party links can enter the hosted iframe branch.
+const timeline='apps/model-timeline/index.html'
+const calendar={kind:'link',url:'https://qpwlkq.github.io/blade-runner/'+timeline}
+assert.equal(labURL(hostedLab(calendar)),'./'+timeline+'#timeline')
+assert.equal(labURL(hostedLab(calendar),true),'../'+timeline+'#timeline')
+for(const suffix of ['#other','?target=abc','/explore'])assert.equal(hostedLab({...calendar,url:calendar.url+suffix}),undefined)
+assert.equal(hostedLab({...calendar,url:calendar.url.replace('qpwlkq.github.io','example.org')}),undefined)
 const app='apps/ai-chronicle/index.html'
 const local={kind:'link',url:'https://qpwlkq.github.io/blade-runner/'+app+'#metro'}
 assert.equal(labURL(hostedLab(local)),'./'+app+'#metro')

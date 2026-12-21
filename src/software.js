@@ -33,7 +33,7 @@ export function software(item,{icon}) {
   const hero='<div class="app-hero'+(visual?'':' app-text-only')+'">'+
     '<div class="app-info"><div class="app-label">'+(item.exhibition?'互动展览':'软件')+
       (item.date?'<time>'+escapeHTML(item.date)+'</time>':'')+'</div>'+
-    '<h1 id="title" tabindex="-1"'+(String(item.title).length>7?' class="app-long"':'')+'>'+title+'</h1>'+
+    '<h1 id="title" tabindex="-1"'+(String(item.title).length>5?' class="app-long"':'')+'>'+title+'</h1>'+
     (item.description?'<p><span>'+escapeHTML(item.description).replace(/([，。！？；])(?=.)/g,'$1</span><span>')+'</span></p>':'')+
     (actions?'<div class="app-actions">'+actions+'</div>':'')+
     '</div>'+visual+'</div>'

@@ -1,0 +1,86 @@
+gpt-1|20180611|GPT-1|GPT|论文|预训练|先读大量没有标注的文字，再学一项具体任务。|当时论文标题里还没有「GPT-1」。同一个生成式 Transformer 先学预测下一个词，再用少量标注适应分类、推断和问答。|o:language-unsupervised
+gpt-2|20190214|GPT-2|GPT|首次公布|预训练|给一段开头，模型能沿着话题写下去。|团队展示了 15 亿参数版本的长文续写。发布当天先放出小模型和代码，完整模型分阶段开放。|o:better-language-models
+gpt-2-15b|20191105|GPT-2 1.5B|GPT|开放权重|预训练|年初展示的最大版本终于可以下载。|同一项研究有两张日历。2 月是公开展示，11 月才轮到 15 亿参数版本的权重与代码。|o:gpt-2-1-5b-release
+gpt-3|20200528|GPT-3|GPT|论文|上下文学习|在问题前给几个例子，模型就能照着做。|论文用 1750 亿参数的模型系统测试了零样本、单样本和少样本学习。示例写进输入，推理时无需更新模型权重。|p:2005.14165
+gpt-3-api|20200611|GPT-3 API|GPT|限量预览|通用|开发者开始通过同一个文本接口试用 GPT-3。|OpenAI 开放私测申请，传入一段文字就能拿到续写。这里记录开发者访问渠道首次出现的日期。|o:openai-api
+codex|20210810|OpenAI Codex|Codex|限量预览|编程|把一句自然语言指令翻译成能运行的代码。|这个 GPT-3 的衍生模型还学习了大量公开源码。发布演示把英语描述一步步变成可交互的程序。|o:openai-codex
+instructgpt|20220127|InstructGPT|GPT|研究发布|指令跟随|从「续写这句话」走向「照这句话做」。|标注者先给出理想回答，再给候选结果排序。这些偏好被用来训练奖励模型，让模型更愿意执行用户意图。|o:instruction-following
+chatgpt|20221130|ChatGPT · GPT-3.5|GPT|产品首发|对话|追问、纠错和补充条件，开始发生在同一段对话里。|首版 ChatGPT 由 GPT-3.5 系列模型微调而来。这个日期对应聊天产品的研究预览，接口在次年才开放。|o:chatgpt
+gpt-35|20230301|GPT-3.5 Turbo|GPT|API 上线|对话|开发者可以直接传入带角色的多轮消息。|Chat Completions 把系统、用户和助手的消息分开。应用可以自己维护上下文，再把对话交给模型。|o:introducing-chatgpt-and-whisper-apis
+gpt-4|20230314|GPT-4|GPT|正式发布|多模态|一张图和一段文字，可以放进同一个问题。|发布时先向 ChatGPT Plus 用户和候补名单中的开发者提供文本能力。图像输入仍处在有限研究预览阶段。|o:gpt-4-research
+gpt-4-0613|20230613|GPT-4 0613|GPT|版本更新|工具调用|模型能按函数定义填出调用参数。|开发者描述可用函数，模型选择函数并输出 JSON 参数。实际调用由应用执行，结果还能回到对话里。|o:function-calling-and-other-api-updates
+gpt-35-16k|20230613|GPT-3.5 Turbo 16K|GPT|API 上线|长上下文|对话窗口扩大到 16K token。|一次可以放进更长的文档或更多轮问答。同期更新的 Turbo 也加入了函数调用能力。|o:function-calling-and-other-api-updates
+gpt-4-turbo|20231106|GPT-4 Turbo|GPT|公开预览|长上下文|一次请求可以带上 128K token 的上下文。|DevDay 预览版让长文档同时进入输入，也带来了 JSON 模式和多函数调用方面的改进。|o:new-models-and-developer-products-announced-at-devday
+gpt-4-0125|20240125|GPT-4 Turbo 0125|GPT|版本更新|编程|把写到一半就省略的代码补完整。|新版预览针对代码生成中的任务未完成问题，还修正了非英语 UTF-8 文本生成时的一个问题。|o:new-embedding-models-and-api-updates
+gpt-4-vision|20240409|GPT-4 Turbo with Vision|GPT|正式发布|多模态|看图与结构化输出可以在同一接口里使用。|视觉版 GPT-4 Turbo 在 API 正式可用。它把之前分开的文本与图像预览能力合并到同一个模型。|oa
+gpt-4o|20240513|GPT-4o|GPT|正式发布|多模态|字母 o 来自 omni。语音、画面和文字交给同一个模型处理。|过去语音助手常把听写、回答、朗读串成三步。GPT-4o 端到端训练多种输入输出，首日先开放文字与图像能力。|o:hello-gpt-4o
+gpt-4o-mini|20240718|GPT-4o mini|GPT mini|正式发布|轻量|把图文理解放进更小、更便宜的模型。|128K 上下文和低调用成本，让并行分类、客服分流、逐段读文档这类高频任务有了新选择。|o:gpt-4o-mini-advancing-cost-efficient-intelligence
+gpt-4o-0806|20240806|GPT-4o 0806|GPT|版本更新|结构化输出|开发者可以指定返回数据要符合哪份结构。|这版快照支持用 JSON Schema 约束结构化输出，例如为一张发票固定日期、金额与项目字段。|o:introducing-structured-outputs-in-the-api
+o1-preview|20240912|OpenAI o1-preview|o 系列|公开预览|推理|回答之前，模型可以把更多计算花在解题上。|新系列用强化学习改进推理。面对数学、编程和科学问题，模型会尝试不同思路，检查前面的步骤。|o:introducing-openai-o1-preview
+o1-mini|20240912|OpenAI o1-mini|o 系列|公开预览|推理|同一天出现了更轻的推理模型，重点是数学和代码。|它适合不依赖大量背景知识的推理任务，首发定价低于同日的 o1-preview。|o:introducing-openai-o1-preview
+gpt-4o-real|20241001|GPT-4o Realtime|实时语音|公开预览|实时语音|开发者可以把麦克风直接接进实时对话。|Realtime API 的公开测试把流式语音输入和输出放进持续连接，允许应用在对话中处理打断和工具调用。|o:introducing-the-realtime-api
+gpt-4o-1120|20241120|GPT-4o 1120|GPT|版本更新|写作|年末的快照调整了创作和自然对话的表现。|API 增加了带日期的 GPT-4o 版本。固定快照的意义在于应用可以明确选择这次更新。|oa
+o1|20241205|OpenAI o1|o 系列|正式发布|推理|o1 走出预览，推理时也能读图。|完整版先进入 ChatGPT。同日的 Pro 方案还提供使用更多计算的 o1 pro 模式。开发接口另有开放日期。|o:introducing-chatgpt-pro
+o1-api|20241217|OpenAI o1 API|o 系列|API 上线|工具调用|推理模型接入开发者工具链。|新接口加入函数调用、开发者消息、视觉和结构化输出，也让开发者调节求解所用的推理力度。|o:o1-and-new-tools-for-developers
+o3-mini|20250131|OpenAI o3-mini|o 系列|正式发布|推理|轻量推理开始提供低、中、高三档思考力度。|模型聚焦数理与编程任务，支持流式返回、函数调用和结构化输出，开发者可在延迟和推理投入之间取舍。|o:openai-o3-mini
+gpt-45|20250227|GPT-4.5|GPT|研究预览|通用|继续扩大预训练，观察知识广度和对话自然度会怎样变化。|这一支探索无监督学习的规模效应。发布说明尤其关注事实准确性、写作语气和对用户意图的把握。|o:introducing-gpt-4-5
+o1-pro|20250319|OpenAI o1-pro|o 系列|API 上线|推理|在接口里为一道难题投入更多计算。|从 ChatGPT 的高计算模式走到 Responses API，适用于愿意等待更长时间、希望提高答案可靠性的任务。|oa
+gpt-41|20250414|GPT-4.1|GPT|API 上线|长上下文|百万 token 的窗口，把整个项目带进一次请求。|4.1 家族先在 API 登场，突出代码修改、精确遵循指令和从长文中找出相关信息。|o:gpt-4-1
+gpt-41-mini|20250414|GPT-4.1 mini|GPT mini|API 上线|轻量|中间档保留百万 token 的输入空间。|它把代码和指令跟随能力带到更低延迟的模型上，同日还有更轻的 nano 可选。|o:gpt-4-1
+gpt-41-nano|20250414|GPT-4.1 nano|GPT nano|API 上线|轻量|为分类、补全等高频小任务单独开一档。|这是 4.1 系列里强调速度和成本的版本，也能接收很长的上下文。|o:gpt-4-1
+o3|20250416|OpenAI o3|o 系列|正式发布|推理|解题时能自己决定何时检索、跑代码或查看图片。|推理和工具使用进入同一个循环。模型能放大、旋转或裁切图片，再根据细节修正判断。|o:introducing-o3-and-o4-mini
+o4-mini|20250416|OpenAI o4-mini|o 系列|正式发布|推理|轻量模型也能边看图、边调用工具解题。|与 o3 同日推出，侧重数学、编程和视觉任务中的高吞吐需求。推理过程中可以组合搜索、代码执行与图像分析。|o:introducing-o3-and-o4-mini
+codex-mini|20250515|codex-mini-latest|Codex|API 上线|编程|命令行里有了面向交互式改代码的小模型。|它由 o4-mini 调整而来，针对快速读写代码和回答工程问题优化。这里采用开发者日志的 API 日期，产品介绍在次日公布。|oa
+codex-1|20250516|codex-1|Codex|研究预览|编程|把多项代码任务交给云端独立环境并行处理。|这款基于 o3 的软件工程模型支撑新版 Codex。它能在隔离环境里读仓库、改文件、运行测试并展示结果。|o:introducing-codex
+o3-pro|20250610|OpenAI o3-pro|o 系列|正式发布|推理|把 o3 的思考时间拉长，换取更稳定的回答。|这一版面向复杂问题，更重视多次尝试时的一致性，响应时间相应更长。|oa
+o3-dr|20250624|o3-deep-research|深度研究|API 上线|智能体|开发者可以把多步网络研究接入自己的产品。|模型能够拆分研究问题、搜索和汇总多项来源，再输出带引用的研究结果。|oa
+o4-dr|20250624|o4-mini-deep-research|深度研究|API 上线|智能体|深度研究同时增加了轻量选择。|它沿用搜索和整理资料的工作方式，为更强调速度与成本的研究任务提供另一种配置。|oa
+gpt-2-774m|20190820|GPT-2 774M|GPT|开放权重|预训练|在最大模型公开前，先放出 7.74 亿参数版本。|这是 GPT-2 分阶段发布的一步。研究者可以把它与此前公开的小版本放在一起，观察规模和生成效果的关系。|o:gpt-2-6-month-follow-up
+oss-120b|20250805|gpt-oss-120b|gpt-oss|开放权重|推理|OpenAI 开放可下载的混合专家推理模型。|较大版本面向高性能硬件，支持调节推理强度和工具调用。权重采用 Apache 2.0 许可。|o:introducing-gpt-oss
+oss-20b|20250805|gpt-oss-20b|gpt-oss|开放权重|轻量|更小的开放模型面向本地运行。|发布说明给出的参考是可在 16 GB 内存的设备上运行。具体速度仍取决于硬件和推理框架。|o:introducing-gpt-oss
+gpt-5|20250807|GPT-5|GPT|正式发布|通用|快答与深度思考在 ChatGPT 里由一个系统调度。|产品会根据问题选择快速回答或深入推理。开发者还可通过 API 明确选择 GPT-5 家族的不同规格。|o:introducing-gpt-5
+gpt-5-mini|20250807|GPT-5 mini|GPT mini|API 上线|轻量|把推理和工具调用带到更快的中间档。|适合任务定义明确、请求量较大的应用。它与 GPT-5 和 nano 一起进入开发接口。|o:introducing-gpt-5-for-developers
+gpt-5-nano|20250807|GPT-5 nano|GPT nano|API 上线|轻量|把批量摘要和文本分类的调用成本压低。|nano 是 GPT-5 首发 API 家族中的最小档。对大量短请求，模型的延迟与吞吐会直接影响用户体验。|o:introducing-gpt-5-for-developers
+realtime|20250828|gpt-realtime|实时语音|正式发布|实时语音|实时语音模型和 Realtime API 正式发布。|这一版改善了语音表达、指令跟随和工具调用，可在同一次交流中处理声音与图像。|o:introducing-gpt-realtime
+gpt-5-codex|20250915|GPT-5-Codex|Codex|正式发布|编程|模型会根据任务，在快速问答和长时间写代码之间调整投入。|从命令行补几行代码，到在仓库里修改多个文件、做代码审查，它专门针对软件工程工作流训练。|om
+gpt-5-pro|20251006|GPT-5 pro|GPT Pro|API 上线|推理|面向复杂问题的高计算版本进入 API。|这里记录开发接口上线日。开发者可通过 Responses API 调用这款面向质量优先场景的推理模型。|oa
+gpt-5-cmini|20251107|GPT-5-Codex-Mini|Codex|正式发布|编程|为命令行和编辑器增加小型编程选项。|新选择先出现在 Codex CLI 和 IDE 扩展中，适合小改动和高频迭代。|om
+gpt-51|20251112|GPT-5.1 Instant|GPT Instant|正式发布|对话|快速回答也可以按问题难度分配思考时间。|这一版强调自然的交流和指令跟随。面对需要多想一步的问题，Instant 可以先做适量推理。|o:gpt-5-1
+gpt-51-think|20251112|GPT-5.1 Thinking|GPT|正式发布|推理|简单任务少等一会儿，难题则允许多想几步。|Thinking 调整对不同任务的时间分配，也减少解释中的术语，让复杂答案更容易跟上。|o:gpt-5-1
+gpt-51-api|20251113|GPT-5.1 API|GPT|API 上线|通用|开发接口支持关闭推理，也能让模型自行分配计算。|面向开发者的版本还发布了补丁和 Shell 工具，便于在受控环境中对文件做小范围修改并验证。|o:gpt-5-1-for-developers
+gpt-51-codex|20251113|GPT-5.1-Codex|Codex|API 上线|编程|5.1 系列分出专用软件工程模型。|接口针对在代码库里阅读、修改和验证的连续任务，同时提供更小的 Codex mini 版本。|o:gpt-5-1-for-developers
+gpt-51-cmini|20251113|GPT-5.1-Codex-Mini|Codex|API 上线|编程|同代编程接口增加了低成本选项。|与 5.1-Codex 同日进入 API，适合把工作拆成许多较小的任务分别处理。|oa
+gpt-51-max|20251119|GPT-5.1-Codex-Max|Codex|正式发布|编程|复杂工程可以跨越多个上下文窗口继续。|模型经过上下文压缩训练，长任务中能把早先的进度整理到下一段输入，继续重构或调试。|o:gpt-5-1-codex-max
+gpt-52|20251211|GPT-5.2 Thinking|GPT|正式发布|推理|把长文、电子表格、演示文稿和代码串成一项工作。|5.2 系列加强了长上下文理解、视觉和多步工具调用。Thinking 重点面向需要规划和核对的专业任务。|o:introducing-gpt-5-2
+gpt-52-instant|20251211|GPT-5.2 Instant|GPT Instant|正式发布|对话|日常问答和写作延续快速响应档。|面向查找信息、翻译、学习和整理文字等常见任务，与 Thinking 和 Pro 同期推出。|o:introducing-gpt-5-2
+gpt-52-pro|20251211|GPT-5.2 Pro|GPT Pro|正式发布|推理|为需要更久推敲的问题保留高计算档。|Pro 侧重复杂问题的答案质量，适合愿意为深入求解多等一会儿的场合。|o:introducing-gpt-5-2
+gpt-52-codex|20251218|GPT-5.2-Codex|Codex|正式发布|编程|把进一步的上下文管理和长任务能力带入代码库。|发布重点包括大型重构、框架迁移和 Windows 环境中的工程任务。它先出现在 Codex 产品中。|o:introducing-gpt-5-2-codex
+gpt-53-codex|20260205|GPT-5.3-Codex|Codex|正式发布|编程|长任务中可以随时插话，纠正正在进行的实现。|这一代把代码能力与更广的推理和专业知识结合，允许用户在任务进行时继续交互。|o:introducing-gpt-5-3-codex
+gpt-53-spark|20260212|GPT-5.3-Codex-Spark|Codex|研究预览|编程|把结对编程的等待时间缩短到接近实时。|小型实验模型针对低延迟硬件设计。首发版本聚焦文本和代码，适合连续试改、即时反馈。|o:introducing-gpt-5-3-codex-spark
+realtime-15|20260223|gpt-realtime-1.5|实时语音|API 上线|实时语音|语音交互进一步强化了指令遵循和工具使用。|这是 Realtime 接口的原生语音模型迭代，适合需要边对话、边调用外部服务的助手。|oa
+gpt-53|20260303|GPT-5.3 Instant|GPT Instant|正式发布|对话|减少绕弯的开场，更快进入问题本身。|这次更新针对日常对话、联网检索结果的组织和写作表达，首发版本与 2 月的 Codex 分属不同支线。|o:gpt-5-3-instant
+gpt-54|20260305|GPT-5.4|GPT|正式发布|智能体|通用推理、写代码和操作电脑走进同一款主力模型。|它吸收了 5.3-Codex 的编程能力，开发接口支持原生计算机操作。ChatGPT 中对应的推理档名为 GPT-5.4 Thinking。|o:introducing-gpt-5-4
+gpt-54-pro|20260305|GPT-5.4 Pro|GPT Pro|正式发布|推理|继续把高计算预算留给最复杂的专业任务。|与 5.4 主版本一同发布。Pro 适合把多个来源放在一起、需要更充分推理和核验的工作。|o:introducing-gpt-5-4
+gpt-54-mini|20260317|GPT-5.4 mini|GPT mini|正式发布|轻量|强调快速读代码、看截图和执行子任务。|适合由大模型负责规划，再把并行搜索、局部修订交给轻量模型的工作方式。|o:introducing-gpt-5-4-mini-and-nano
+gpt-54-nano|20260317|GPT-5.4 nano|GPT nano|API 上线|轻量|为批量抽取、排序、分类提供更小的执行单元。|nano 聚焦具体且高频的工作。例如在大量候选结果中筛出值得进一步阅读的几项。|o:introducing-gpt-5-4-mini-and-nano
+gpt-55|20260423|GPT-5.5|GPT|正式发布|智能体|给出一个比较模糊的目标，让模型自己安排后续步骤。|这一代着重在编码、电脑操作和知识工作之间切换，先在 ChatGPT 与 Codex 推出，API 更新日志日期为次日。|o:introducing-gpt-5-5
+gpt-55-pro|20260423|GPT-5.5 Pro|GPT Pro|正式发布|推理|5.5 的高计算档与主模型同日推出。|面向需要更长思考时间的复杂任务，发布说明将它与普通 5.5 的开放范围分别列出。|o:introducing-gpt-5-5
+gpt-55-instant|20260505|GPT-5.5 Instant|GPT Instant|正式发布|对话|改善日常问答的准确性和回答长度。|这一版重点是减少没有根据的断言，特别关注用户已有背景信息以及回答时怎样引用这些上下文。|o:gpt-5-5-instant
+realtime-2|20260507|gpt-realtime-2|实时语音|API 上线|实时语音|实时语音交互加入可配置的推理能力。|除了语音到语音的主模型，同批还出现面向实时翻译和转写的专用版本。|oa
+gpt-56-preview|20260626|GPT-5.6 系列|GPT|限量预览|通用|Sol、Terra 和 Luna 三个命名第一次一起亮相。|同一代分成旗舰、均衡和高吞吐三条路线。此时只有部分用户获得试用，7 月 9 日三者才正式开放。|o:previewing-gpt-5-6-sol|Sol Terra Luna
+realtime-21|20260706|gpt-realtime-2.1|实时语音|API 上线|实时语音|语音模型迎来一次小版本更新。|2.1 与 mini 同批上线。应用可以按照对话复杂度和延迟要求选择不同规格。|oa
+gpt-56-sol|20260709|GPT-5.6 Sol|Sol|正式发布|推理|从限量试用走向正式开放，Sol 承担旗舰角色。|Sol 擅长需要持续规划和验证的工作。与同日发布的另外两款相比，它把更多计算留给复杂问题。|o:gpt-5-6
+gpt-56-terra|20260709|GPT-5.6 Terra|Terra|正式发布|通用|三条支线中的中间档，在性能和调用成本之间取舍。|面向日常专业工作，可以把多步任务交给它，也能在高频工作流中控制支出。|o:gpt-5-6
+gpt-56-luna|20260709|GPT-5.6 Luna|Luna|正式发布|轻量|在同一代里把速度和大批量调用放在首位。|这是 5.6 家族的低成本档。和 Sol、Terra 共用同一轮正式发布，定位可从各自的应用场景区分。|o:gpt-5-6
+gpt-6-astra|20260903|GPT-6 Astra|Astra|正式发布|智能体|GPT-6 从 Astra 开始，把浏览、编程和电脑操作连在一起。|首批向部分组织开放，之后逐步扩大范围。Astra 对应复杂端到端任务，Sol 和 Luna 在 19 天后加入。|o:gpt-6-astra
+live-1|20260910|GPT-Live-1|实时语音|API 上线|实时语音|在你还没说完的时候，语音模型也能边听边回应。|全双工语音允许两边同时发声。开发者可以用持续会话处理插话、停顿和自然的轮次切换。|oa
+gpt-6-sol|20260922|GPT-6 Sol|Sol|正式发布|通用|Sol 加入第六代，日常写代码和反复修改文档的成本下降。|以当时的 API 标准费率计算，每百万输入 token 由 4 美元降至 2 美元，输出由 20 美元降至 10 美元。同日推出的轻量版 Luna 则面向高频、低延迟任务。|o:introducing-gpt-6-sol-and-luna
+gpt-6-luna|20260922|GPT-6 Luna|Luna|正式发布|轻量|和 Sol 同日登场，主打快速响应与大批量任务。|以发布公告为准，标准 API 每百万输入 token 为 0.10 美元、每百万输出为 0.50 美元。这里保留的是当时的价格。|o:introducing-gpt-6-sol-and-luna
+gpt-61-sol|20260929|GPT-6.1 Sol|Sol|正式发布|智能体|距离 GPT-6 Sol 只有七天。新一版把重心放在编程、电脑操作与专业写作。|标准输入和输出价格不变，每百万缓存输入 token 则从 0.20 美元降到 0.10 美元。反复使用相同上下文时，成本差异更明显。首批在 ChatGPT Work、Codex 和 API 提供，尚未进入普通聊天。|o:introducing-gpt-6-1-sol
+gpt-61-terra|20261026|GPT-6.1 Terra|Terra|正式发布|智能体|让需要反复看屏幕、操作界面的任务更快完成。|Terra 把计算机操作带到强调速度和成本的工作流。首发范围包括开发接口、ChatGPT Work 与 Codex。|o:introducing-gpt-6-1-terra
+gpt-62-astra|20261117|GPT-6.2 Astra|Astra|正式发布|智能体|把代码、网页和工作文档连成更长的交付过程。|旗舰分支面向复杂专业工作，重点是把结果做得更完整、减少中途接手，同时提高任务执行效率。|o:introducing-gpt-6-2-astra-sol
+gpt-62-sol|20261117|GPT-6.2 Sol|Sol|正式发布|智能体|Sol 与 Astra 在同一次 6.2 更新中会合。|新 Sol 继续面向日常专业工作，改进文档交付、工具调用和代码任务。两款的分工可以在同一份公告里对照。|o:introducing-gpt-6-2-astra-sol
+live-11|20261119|GPT-Live-1.1|实时语音|API 上线|实时语音|细调发音、口音和说话的自然程度。|小版本沿用实时会话接口。变化可以从同一句话在不同语言中的重音和语调听出来。|oa
+gpt-63-astra|20261211|GPT-6.3 Astra|Astra|正式发布|多模态|在长时间工作中结合代码、视觉设计、研究与视频理解。|开发接口新增视频理解工具，允许模型选择需要检查的时间片段。同期还推出了持续推理测试功能。|o:introducing-gpt-6-3-astra
+live-12|20261218|GPT-Live-1.2|实时语音|API 上线|多模态|实时对话可以一边听声音，一边看直播画面。|会话里可持续传送视频输入，让模型根据你正在展示的内容接话。这里记录实时接口更新日。|oa
+gpt-6-chat|20261007|GPT-6 · ChatGPT|GPT|产品上线|对话|GPT-6 随可交互的回答界面向更多用户开放。|这是面向 ChatGPT 用户的推广节点。此前 9 月已经发布了 Astra、Sol、Luna 和 6.1 Sol，不能把它当成第六代的首发日。|o:gpt-6-for-everyone

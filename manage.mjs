@@ -72,7 +72,7 @@ async function staticContent(req, res, location) {
     return res.end()
   }
   // /site/ injects drafts above. /release/ reads the files generated for visitors.
-  const safe = /^\/(?:site|release)\/(?:index\.html|directory\.html|lab\/(?:index\.html|catalog\.js|piece-[a-f0-9]{24}\.js|cover-[a-f0-9]{24}\.(?:webp|jpg))|writing\.js|note-images\/[a-f0-9]{20}\.(?:png|jpe?g|webp|gif|avif)|films\.js|apps\/[a-zA-Z0-9_-]+\/(?:index\.html|cover\.webp)|films\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|webp|png|mp4))?$/
+  const safe = /^\/(?:site|release)\/(?:index\.html|directory\.html|scene\/(?:site\.js|[a-z-]+\.webp)|lab\/(?:index\.html|catalog\.js|piece-[a-f0-9]{24}\.js|cover-[a-f0-9]{24}\.(?:webp|jpg))|writing\.js|note-images\/[a-f0-9]{20}\.(?:png|jpe?g|webp|gif|avif)|films\.js|apps\/[a-zA-Z0-9_-]+\/(?:index\.html|cover\.webp)|films\/[a-zA-Z0-9_-]+\.(?:jpg|jpeg|webp|png|mp4))?$/
   if (!safe.test(location)) throw new Problem('找不到文件。',404)
   const name=location.slice(location.indexOf('/',1)+1)||'index.html'
   const file = path.join(site,name)

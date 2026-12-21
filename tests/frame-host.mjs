@@ -8,7 +8,7 @@ const base='https://site.test/blade-runner/'
 const file='piece-111111111111111111111111.js'
 const entry={slug:'measured',kind:'html',title:'尺寸探针',draft:false,file}
 const script='<body><script>document.body.innerHTML="<output>"+[innerWidth,innerHeight]+"</output>"</script>'
-const files=new Map(['index.html','lab/index.html','writing.js','films.js'].map(name=>[name,readFileSync('public/'+name)]))
+const files=new Map(['index.html','lab/index.html','scene/site.js','writing.js','films.js'].map(name=>[name,readFileSync('public/'+name)]))
 files.set('lab/catalog.js','window.Experiments = '+JSON.stringify([entry])+';')
 files.set('lab/'+file,'window.LabSources.set('+JSON.stringify(file)+','+JSON.stringify(script)+')')
 try{

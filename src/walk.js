@@ -1,6 +1,7 @@
 // The building keeps its own weather, time and residents, independent of
 // whether we are looking at the facade, through a window, or at the telescope.
 const $=s=>document.querySelector(s)
+import {homeMarkup} from './home.js'
 import {observe,trackDay,atmosphereLine} from './day.js'
 const rooms=['阅览室','书房','暗房','风洞']
 const roomLinks=['journal','about','works','lab']
@@ -12,7 +13,6 @@ export function createWalk({icon,sound,model,show,play,isMoving}){
   let sky=observe(),star=0,room=0,view='',flat=false
   let walk=null,raf=0,last=0
   const button=(id,name,i)=>'<button id="'+id+'">'+icon[i]+'<span>'+name+'</span></button>'
-  const action=(id,name,i)=>'<a href="#'+id+'">'+icon[i]+'<span>'+name+'</span></a>'
   const actions=items=>'<div class="moves">'+items+'</div>'
   const stages=['home','cat','roof']
   const header=text=>'<h1 id="title" tabindex="-1">'+text+'</h1><p class="lead" id="line"></p>'
@@ -21,9 +21,7 @@ export function createWalk({icon,sound,model,show,play,isMoving}){
     ['纸鹤座','鲸歌座','银杏座'].map((name,i)=>'<button type="button" data-id="'+i+'">'+name+'</button>').join('')+'</div>'
   function markup(kind,still){
     const flatInfo='<div class="static-note">当前为静态预览，开启 WebGL 可互动</div>'
-    if(kind==='home')return header('亮着的窗')+
-      actions(action('cat','跟着猫走','paw')+action('roof','上天台','telescope'))+
-      (still?flatInfo:'')
+    if(kind==='home')return homeMarkup(icon)+(still?flatInfo:'')
     if(kind==='cat')return back+header('黑猫夜巡')+
       (still?flatInfo:actions(button('tease','逗逗它','paw')+button('jump','下一扇窗','arrow-narrow-right'))+
       '<a id="room-link" class="room-link" href="#journal"></a>')

@@ -701,6 +701,7 @@ export function mount(container, openStory, rumble, catChanged) {
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
   const mix=T.MathUtils.lerp;
   let last=0,activeTime=0,anim=!reduce.matches,pixel=1,forceNext=false;
+  let onFirstFrame=null;
   let glide=null,room=null, pose=null,catRoom=0,nextMove=14;
   let roofYaw=.35,roofPitch=.213,catX=0,catY=0,catRadius=0,catState;
   const projected=new T.Vector3(),pointer={x:-1,y:-1};
@@ -722,6 +723,7 @@ export function mount(container, openStory, rumble, catChanged) {
   let phase=startPhase, waitFor=0, restart=false, lockPin=null, lockTrack=false;
   let suppressClick=false, easeIn=1, lastBearing=0;
   const bearing=createBearing(root,a=>{
+    skipArrival();
     target=angle=a; waitFor=5.5; restart=true;
     bearing.hideTips();request(true);
   },down=>{
@@ -840,28 +842,37 @@ export function mount(container, openStory, rumble, catChanged) {
   }
   // One orthographic camera. Store absolute world targets plus normalized framing
   // so a reversal mid-flight starts at the current frame, not a preset.
-  function destination(){
-    if(room==='roof'){
+  function skipArrival(){
+    if(!glide?.arrival)return;
+    glide=null;root.classList.remove('nt-moving');request(true);
+  }
+  function destination(view=room){
+    if(view==='roof'){
       const s=phone?Math.min(w*1.07,h*.577):Math.min(w*.61,h*.993);
       return {x:0,y:21.2,z:0,a:roofYaw+.085*Math.sin(activeTime*.28),b:-roofPitch-.012*Math.sin(activeTime*.22),
         scale:s/13.5,cx:phone?.49:.681,cy:phone?.318:.545,inside:0,roof:1,cat:0};
     }
-    if(room==='cat'){
+    if(view==='cat'){
       const {center,yaw,pitch,zoom}=catState;
       const base=phone?Math.min(w/3.38,h/7.8):Math.min(w/7.84,h/4.52);
       return {x:center.x,y:center.y,z:center.z,a:yaw,b:-pitch,scale:zoom*base,
         cx:phone?.5:.68,cy:phone?.311:.498,inside:0,roof:0,cat:1};
     }
-    if(room===null)return {x:0,y:0,z:0,a:angle,b:tilt,scale:unit,cx:phone?.546:.693,cy:phone?.3:.46,inside:0,roof:0,cat:0};
+    if(view===null)return {x:0,y:0,z:0,a:angle,b:tilt,scale:unit,cx:phone?.546:.693,cy:phone?.3:.46,inside:0,roof:0,cat:0};
     const mobile=w<=900&&h>=w;
-    const anchor=anchors[room],current=closeup[room];
+    const anchor=anchors[view],current=closeup[view];
     const cap=mobile?Math.min(w/4.89,h/10.4):Math.min(w/10.7,h/5.24);
-    return {x:anchor.x+(room===3?-.36:0),y:anchor.y+(room===1?.11:0),z:anchor.z-cameraDepth[room],
+    return {x:anchor.x+(view===3?-.36:0),y:anchor.y+(view===1?.11:0),z:anchor.z-cameraDepth[view],
       a:current.a,b:current.b,scale:Math.min(unit*current.zoom*1.1,cap),cx:mobile?.5:.73,cy:mobile?.22:.51,inside:1,roof:0,cat:0};
   }
   function frame(now){
     const end=destination();
     if(glide&&anim){
+      // Keep the URL and controls on home. Only the camera starts at the cat.
+      if(glide.arrival&&!glide.from){
+        // Match the still while it dissolves. Inputs can interrupt from frame one.
+        glide.from=destination('cat');glide.start=now+220;
+      }
       const u=clamp((now-glide.start)/glide.duration,0,1),t=u*u*(3-2*u);
       const a=glide.from;
       if(u<1){
@@ -906,7 +917,7 @@ export function mount(container, openStory, rumble, catChanged) {
     const sec=clamp(elapsed/1000,0,.1);
     if(anim)activeTime+=sec;
     if(room===null){
-      const cruising=anim&&!glide&&!grab&&cruise(sec);
+      const cruising=anim&&(!glide||glide.arrival)&&!grab&&cruise(sec);
       const k=anim&&!cruising?1-Math.exp(-sec*(grab?38:11)):1;
       angle=mix(angle,target,k);tilt=mix(tilt,targetTilt,k);
       if(anim&&!grab&&lockPin===null&&!glide&&activeTime>=nextMove)jump((catRoom+1)%4);
@@ -945,9 +956,10 @@ export function mount(container, openStory, rumble, catChanged) {
     }else if(up>=.5&&stars){scene.background=stars;scene.backgroundIntensity=1}
     if(FLAT_PLATE&&room===null)scene.background=null;
     renderer.render(scene,camera);
+    if(onFirstFrame){onFirstFrame();onFirstFrame=null;}
     placeObjects();
-    if(room===null&&!glide){
-      place();
+    if(room===null&&(!glide||glide.arrival)){
+      if(!glide)place();
       if(Math.abs(angle-lastBearing)>.00005||!lastBearing)bearing.update(angle);
       lastBearing=angle;
     }
@@ -977,6 +989,7 @@ export function mount(container, openStory, rumble, catChanged) {
     if(!document.hidden)request(true);
   });
   register(root,'pointerdown',e=>{
+    skipArrival();
     if((room!==null&&room!=='roof')||glide||e.button!==0||grab||e.target.closest('.moon-door'))return;
     suppressClick=false;freeze(.9);
     if(room===null){target=angle;targetTilt=tilt}
@@ -1019,6 +1032,14 @@ export function mount(container, openStory, rumble, catChanged) {
   const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {
     focus:pick, inspect,
+    arrive(ready){
+      onFirstFrame=ready;
+      if(anim&&room===null&&!pose){
+        glide={arrival:true,duration:1350};
+        root.classList.add('nt-moving');
+      }
+      request(true);
+    },
     targetObjects(fn){interior=fn;request(true)},
     hang(images,i){hang(images,i);request(true)},
     set(minutes,weather){sky.set(minutes,weather);request(true)},
@@ -1030,6 +1051,7 @@ export function mount(container, openStory, rumble, catChanged) {
       if(value!=null)pick(value)
     },
     reset(){
+      skipArrival();
       if(room==='roof'){roofYaw=.35;roofPitch=.213;request(true);return}
       if(room==='cat'){jump(0);return}
       target=.6;targetTilt=.165;grab=null;phase=startPhase;easeIn=1;restart=false;

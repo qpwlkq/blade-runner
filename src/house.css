@@ -56,7 +56,8 @@ footer:has(#tour.running) #next{display:none}
  .home-link{margin-bottom:1.4dvh;min-height:38px}
  .constellations{width:100%;max-width:100%;margin-top:3.3dvh;font-size:clamp(13px,min(3.47vw,1.79dvh),18px)}
  .room-link{margin-top:2.35dvh}
- [data-main=home] footer{left:7vw;right:7vw;bottom:calc(1.25dvh + env(safe-area-inset-bottom))}
+ [data-main=home] footer{left:7vw}
+ [data-main=home] :is(footer,.site-escape){right:7vw;bottom:calc(1.25dvh + env(safe-area-inset-bottom))}
  #tour{font-size:clamp(13px,3.56vw,18px)}
  .nt-room.nt-phone:not(.nt-reading)::after{background:linear-gradient(to top,#050506 0 34%,#050506d6 43%,transparent 57% 81%,#050506bd 94%,#050506e3)}
  .nt-room.nt-phone.nt-cat::after{background:linear-gradient(to top,#050506 0 40%,transparent 55% 85%,#050506cd)}
@@ -69,7 +70,7 @@ footer:has(#tour.running) #next{display:none}
  [data-page=home] #page{top:60%}
  [data-main=home] .lead{font-size:min(3.7vw,2.1vh);letter-spacing:0}
  .moves{margin-top:.65dvh}
- [data-main=home] footer{bottom:env(safe-area-inset-bottom)}
+ [data-main=home] :is(footer,.site-escape){bottom:env(safe-area-inset-bottom)}
  .nt-room.nt-phone .bearing{top:52.5%;height:41px;gap:0;font-size:11px}
 }
 @media(orientation:portrait) and (max-height:625px){
@@ -88,7 +89,7 @@ footer:has(#tour.running) #next{display:none}
 @media (orientation:landscape) and (max-height:430px){
  .nt-room .bearing svg{display:block}
  .nt-room .bearing{height:34px}
- [data-main=home] footer{bottom:0}
+ [data-main=home] :is(footer,.site-escape){bottom:0}
  [data-main=home] .radio-row .icon{display:none}
 }
 @media(max-width:600px) and (orientation:landscape){

@@ -19,6 +19,7 @@ const server=createServer((req,res)=>{
  const refresh=search.startsWith('?refresh=')
  calls.push([path,search])
  let body=path===''?root:null,type=path===''?'text/html':'application/javascript'
+ if(path==='scene/site.js')body=readFileSync('public/scene/site.js')
  if(path==='index.html'){
    body=root.toString().replace('writing.js?v=','writing.js?v=damaged-')
    type='text/html'

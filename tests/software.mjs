@@ -9,8 +9,8 @@ const notice={id:'post/v1',title:'为拾色加一个「复制全部」按钮',da
 const item={title:'拾色',description:'从一张照片里提取五种颜色，点一下就能复制色值。',date:'2026.12.15',cover:fs.existsSync('public/apps/shise/cover.webp')?'../public/apps/shise/cover.webp':'../media/tide.webp',url:'../public/apps/shise/index.html',articles:[article,notice]}
 const template=txt('src/site.html').replaceAll('SITE_TITLE','亮着的窗').replaceAll('THEME','night').replaceAll('SITE_COLOR','#050506')
   .replace('/*css*/',()=>['site','house','collection','rooms','exhibits','book','card','cinema','movie','software','prose'].map(k=>txt('src/'+k+'.css')).join('\n'))
-  .replace('<body>','<body data-page="software" data-main="works">').replace('<footer>','<footer hidden>')
-  .replace('href="#works"','aria-current="page" href="#works"').replace(/<script src="[^"]+"><\/script>/g,'')
+  .replace('<body data-main="home" data-page="home">','<body data-page="software" data-main="works">').replace('<footer>','<footer hidden>')
+  .replace('href="#works"','aria-current="page" href="#works"').replace(/<script src="[^"]+"(?: defer)?><\/script>/g,'')
 const write=data=>fs.writeFileSync('tests/software.html',template.replace('</section>',()=>software(data,{icon})+'</section>'))
 const b=await chromium.launch({channel:'chrome',args:['--mute-audio']})
 try{

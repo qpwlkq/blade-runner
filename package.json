@@ -23,7 +23,7 @@
     "prelab": "npm run build",
     "pretest": "npm run build",
     "check:site": "node tests/release.mjs",
-    "test:release": "node tests/site-index.mjs && node tests/model-timeline.mjs && node tests/directory.mjs && node tests/dianliang.mjs && node tests/site-growth.mjs && node tests/site-health.mjs && node tests/site-refresh.mjs && node tests/frame-host.mjs && node tests/catalog-refresh.mjs && node tests/stardust-visibility.mjs",
+    "test:release": "node tests/site-index.mjs && node tests/model-timeline.mjs && node tests/directory.mjs && node tests/arrival.mjs && node tests/dianliang.mjs && node tests/site-growth.mjs && node tests/site-health.mjs && node tests/site-refresh.mjs && node tests/frame-host.mjs && node tests/catalog-refresh.mjs && node tests/stardust-visibility.mjs",
     "test:publish": "node tests/publish.mjs",
     "test:studio-publish": "node tests/studio-publish.mjs && node tests/deployment.mjs",
     "deploy": "node scripts/publish.mjs",

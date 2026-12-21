@@ -1,0 +1,30 @@
+/* The picture is rendered from the same camera as the reading room in tower.js.
+   The browser can light the lamp while it is still waiting for the feeds and WebGL. */
+#sound:empty{visibility:hidden}
+#arrival{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#06060a;transition:opacity .28s ease}
+#arrival.exit{opacity:0}
+#arrival::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06060afc 2%,#08070ae8 20%,#09070a8c 39%,transparent 57%),linear-gradient(0deg,#050506d6,transparent 19% 81%,#050506ae)}
+#arrival .window{
+ position:absolute;left:68%;top:49.8%;width:min(62.22vw,107.93dvh);aspect-ratio:660/528;
+ transform:translate(-50%,-50%);mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent),linear-gradient(transparent,#000 11% 89%,transparent);mask-composite:intersect;
+}
+#arrival img{display:block;width:100%;height:100%}
+#arrival .window::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 31% 39% at 44.85% 39.2%,#ffe69952,#ff831116 48%,transparent);mix-blend-mode:screen;opacity:.38}
+@media(orientation:portrait) and (max-width:760px){
+ #arrival .window{left:50%;top:31.1%;width:min(144.32vw,62.54dvh)}
+ #arrival:after{background:linear-gradient(0deg,#050506 0 38%,#050506cf 45%,transparent 57% 81%,#050506bd 94%,#050506e3)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #arrival .window{animation:lamp-on 1.08s cubic-bezier(.25,0,.25,1) both}
+ #arrival .window::after{animation:lamp-glow 2.65s ease-in-out 3}
+ #arrival .window::before{
+   content:"";position:absolute;inset:50.65% 40.8% 44.55% 49.8%;
+   background:radial-gradient(ellipse 16% 49% at 24% 50%,#221418 91%,transparent),radial-gradient(ellipse 16% 49% at 76% 50%,#221418 91%,transparent);
+   transform-origin:50% 0;animation:cat-blink 3.64s ease-in-out 3;transform:scaleY(0)
+ }
+}
+@keyframes lamp-on{from{opacity:.32}to{opacity:1}}
+@keyframes lamp-glow{0%,100%{opacity:.38}35%{opacity:1}}
+@keyframes cat-blink{0%,10%,15%,100%{transform:scaleY(0)}12.5%{transform:scaleY(1)}}
+body:not([data-main]) :is(#arrival,#page[data-welcome]){display:none}
+body[data-page=home] #page[data-welcome]>*{animation:none}

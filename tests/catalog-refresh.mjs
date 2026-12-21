@@ -13,7 +13,7 @@ const published=[
   endings:[{title:'桥上的人',text:'桥亮了。'},{title:'回信',text:'收到信号。'}]},
  ...previous
 ]
-const assets=new Map(['index.html','lab/index.html','writing.js','films.js'].map(name=>
+const assets=new Map(['index.html','lab/index.html','scene/site.js','writing.js','films.js'].map(name=>
  [name,readFileSync(new URL('../public/'+name,import.meta.url))]))
 assets.set('lab/'+file,'window.LabSources.set("'+file+'","<h1>潮汐星环</h1>")')
 const requests=[],errors=[]

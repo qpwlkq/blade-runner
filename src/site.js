@@ -144,6 +144,25 @@ function connectPrint(){
     for(const c of $$('[data-paint]'))c.setAttribute('aria-pressed',String(b===c))
   }
 }
+// Never hide a working link behind the opening. Fade only after the first draw.
+function finishOpening(dest){
+  const intro=$('#arrival')
+  if(!intro)return
+  if(dest!=='home'){intro.remove();return}
+  const reveal=()=>{
+    if(!intro.isConnected)return
+    if(media.matches||route!=='home'){intro.remove();return}
+    intro.classList.add('exit')
+    setTimeout(()=>intro.remove(),320)
+  }
+  if(flat){
+    const image=host.querySelector('img')
+    if(image&&!image.complete){
+      image.addEventListener('load',reveal,{once:true})
+      image.addEventListener('error',reveal,{once:true})
+    }else reveal()
+  }else model.arrive(reveal)
+}
 function enter(refresh=false){
   const {applications,films,posts:stories,routes}=site
   const rawId=location.hash.slice(1)
@@ -191,6 +210,8 @@ function enter(refresh=false){
     model.motion(motion&&!hide)
     if(!hide)model.inspect(special?dest:focus)
   }
+  if(!previous)finishOpening(dest)
+  else $('#arrival')?.remove()
   $('footer').hidden=hide
   $('#motion').hidden=hide||flat
   $('#reset').hidden=hide||flat||focus!==null||dest==='cat'
@@ -204,7 +225,9 @@ function enter(refresh=false){
   const ctx={model,flat,icon,stills,motion,notice:showNotice,filter}
   const sections={home,collection,'lab/catalog':lab.catalog,works:gallery,lab:lab.room,about:study,journal,print:photo,postcard}
   const attach={collection:attachCollection,'lab/catalog':attachCollection,works:attachGallery,about:attachStudy,journal:attachJournal,print:connectPrint,postcard:attachCard}
-  page.innerHTML=experiment?'<div id="lab-stage" tabindex="-1"></div><div id="rail"></div>':project?software(project,ctx):film?movie(film,ctx):reading?essay(stories[n],ctx):artPage?exhibit(route,icon):sections[special?'home':route](ctx)
+  const welcome=!previous&&dest==='home'&&!flat&&page.querySelector('#line')
+  if(!welcome)delete page.dataset.welcome
+  if(!welcome)page.innerHTML=experiment?'<div id="lab-stage" tabindex="-1"></div><div id="rail"></div>':project?software(project,ctx):film?movie(film,ctx):reading?essay(stories[n],ctx):artPage?exhibit(route,icon):sections[special?'home':route](ctx)
   if(!updating)page.scrollTop=0
   walk.ready(route,flat)
   activeView=experiment?lab.mount(experiment,specimen,!motion):film?attachMovie(film,ctx):reading?attachEssay(stories[n],ctx):artPage?attachExhibit(route,ctx):attach[route]?.(ctx)

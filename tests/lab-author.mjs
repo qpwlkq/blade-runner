@@ -6,7 +6,7 @@ import fs from 'node:fs'
 const temp=fs.mkdtempSync('tests/lab-author-')
 let proc,b
 try{
- for(const f of ['experiments','experiments.mjs','manage.mjs','publish.js','publish.css','library.mjs','experiment.html','new.mjs','public/lab','public/index.html','public/films.js','package.json'])fs.cpSync(f,temp+'/'+f,{recursive:true})
+ for(const f of ['experiments','experiments.mjs','manage.mjs','publish.js','publish.css','library.mjs','experiment.html','new.mjs','public/lab','public/index.html','public/scene','public/films.js','package.json'])fs.cpSync(f,temp+'/'+f,{recursive:true})
  const service=await import('../'+temp+'/experiments.mjs')
  execFileSync(process.execPath,['new.mjs','experiment','测试草稿','cli-sample'],{cwd:temp})
  const test=service.experiments().find(e=>e.slug==='cli-sample')

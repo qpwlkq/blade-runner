@@ -25,7 +25,11 @@ try{
    assert.equal(await q('.lab-row .film-time').count(),drafts.length)
    if(base.protocol==='file:')assert.equal(drafts.length,0)
    assert.equal(await q('.lab-row').count(),direct.length-1)
-   await q('.lab-links img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())))
+   // Chrome can defer an offscreen lazy image indefinitely, even during decode().
+   await q('.lab-links img').evaluateAll(images=>Promise.all(images.map(i=>{
+     i.loading='eager'
+     return i.decode()
+   })))
    await q('#page').evaluate(e=>Promise.all(e.getAnimations({subtree:true}).map(a=>a.finished)))
    assert.ok(await q('#page').evaluate(e=>e.scrollWidth<=e.clientWidth+1&&getComputedStyle(e).scrollbarWidth==='none'),width+' room overflows')
    if(direct.length<=4)assert.ok(await q('#page').evaluate(e=>e.scrollHeight<=e.clientHeight+1),width+' first four should fit')

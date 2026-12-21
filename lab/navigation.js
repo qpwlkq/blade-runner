@@ -43,9 +43,10 @@ export function createLab({icon,cue,standalone=false}){
  function room(){
    // The first published item leads the room. The built-in bench always precedes drafts.
    const links=site.experiments.map((item,i)=>{
-     const title=escape(item.title), description=escape(item.description)
+     const title=escape(item.title), description=escape(item.description),src=cover(item)
+     // Inline art is already in the page. Decode it before the list scrolls into view.
      return '<a class="'+(i===0?'lab-feature':'lab-row')+'" href="'+escape(url(item))+'" title="'+title+'">'+
-       poster({src:cover(item),draft:item.draft},icon,i>=4)+
+       poster({src,draft:item.draft},icon,i>=4&&!src.startsWith('data:'))+
        '<span class="lab-caption"><span>'+title+'</span>'+(description?'<small>'+description+'</small>':'')+'</span>'+
        icon['arrow-up-right']+'</a>'
    }).join('')

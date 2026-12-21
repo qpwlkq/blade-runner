@@ -91,6 +91,7 @@ async function check(width,height){
      const row=list.lastElementChild?.getBoundingClientRect()
      return !row||row.bottom<=list.getBoundingClientRect().bottom+1
    }))
+   await images('.lab-links')
    await click('#show-directory')
    await gallery()
    await entryList('#directory-list a',site.experiments,'#','.print-name span')

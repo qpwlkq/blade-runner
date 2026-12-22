@@ -11,12 +11,12 @@
 .prose blockquote{margin:1.5em 0;padding-left:1.25em;border-left:2px solid var(--tone);color:var(--dim)}
 .prose ul,.prose ol{padding-inline-start:1.4em}
 .prose li::marker{color:var(--tone)}
-.prose table{display:block;overflow:auto;text-align:left;border-collapse:collapse}
-.prose td,.prose th{padding:.7em;border-bottom:1px solid var(--rule)}
+.prose table{display:block;overflow-x:auto;text-align:left;border-collapse:collapse;margin:1.25em 0 1.6em;font-size:.91em;line-height:1.72;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.prose td,.prose th{min-width:5.75em;padding:.58em .55em;border-bottom:1px solid var(--rule)}
 .prose hr{border:0;border-top:1px solid var(--rule);margin:2.5em 0}
 .essay .cover-plate h1{overflow-wrap:anywhere}
 .essay .article-cover{display:block;width:100%;max-height:32vh;object-fit:contain;object-position:left center;margin:3.8vh 0 3vh}
-.cover-plate:has(.article-cover) h1{font-size:clamp(30px,3vw,53px)}
+.cover-plate:has(.article-cover) h1{font-size:clamp(30px,min(3vw,5.6vh),53px);text-wrap:balance}
 .essay .cover-plate .cta{margin-top:1.6vh}
 .spread{grid-template-columns:minmax(0,40%) minmax(0,51%)}
 [data-page=journal] .entry span{flex:1;line-height:1.42;min-width:0;overflow-wrap:anywhere;padding:.62em 0}
@@ -25,6 +25,10 @@
 [data-page=journal] .subjects [aria-pressed=true]::after{bottom:0}
 [data-page=journal] #page{--row:clamp(48px,7.7vh,102px)}
 [data-page=journal] .rows{min-height:calc(6 * var(--row))}
+@media(min-width:901px) and (min-height:591px){
+ .cover-plate:has(.article-cover){display:flex;flex-direction:column;align-items:flex-start;max-height:calc(100dvh - var(--header) - var(--rail) - 10vh)}
+ .essay .article-cover{min-height:0}
+}
 @media(max-width:900px),(max-height:590px){
  .cover-plate:has(.article-cover){display:flex;flex-direction:column}
  .cover-plate:has(.article-cover) h1{font-size:clamp(26px,6.7vw,43px)}
@@ -34,6 +38,9 @@
 @media(max-width:900px) and (orientation:portrait){
  [data-page=journal] .subjects{gap:4vw}
  [data-page=journal] #page{--row:clamp(46px,6.2vh,83px)}
+}
+@media(max-width:360px){
+ .prose td,.prose th{min-width:4.86em;padding-inline:.28em}
 }
 @media(max-width:420px){
  [data-page=journal] .subjects{gap:3.2vw}

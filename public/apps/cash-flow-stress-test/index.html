@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>两种选择的现金流压力测试</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:940px;padding:4vw 22px;color:#193833;background:#f7f6f0;font:16px/1.65 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header{border-top:4px solid #19594e;padding:18px 0}small,p{color:#4d635f;font-size:14px;margin:8px 0}b{color:#116356}h1{font:700 clamp(24px,5vw,40px)/1.3 serif;margin:8px 0}h2{font-size:19px;margin:24px 0 8px}
+button,input{color:inherit;font:inherit;border:1px solid #b9cbc5;background:white;border-radius:6px;padding:6px 10px;min-width:0}
+input{width:100%;text-align:right}button{cursor:pointer;font-size:14px}button:hover,button:focus{background:#d5ede6}
+nav{display:flex;flex-wrap:wrap;gap:7px}nav button:last-child{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}label{font-size:14px}label input{margin-top:5px;font-size:17px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{font-weight:400;border-bottom:1px solid #dde3dc;padding:7px;text-align:right}th:first-child{width:36%;text-align:left;padding-left:0;font-size:14px}td:last-child{padding-right:0}td:nth-child(2){color:#12695a}td:last-child{color:#845116}thead input{background:transparent;border:0;border-bottom:2px solid currentColor;border-radius:0;font-weight:650}
+strong{font-weight:650}.neg{color:#a72f22}#summary{padding:16px;background:#153f38;color:#f3f6ef;border-radius:8px;margin:16px 0;font-size:15px}#summary div+div{border-top:1px solid #ffffff44;padding-top:10px;margin-top:10px}
+figure{margin:14px 0 0;padding:8px;background:#fff;border-radius:8px}svg{width:100%;display:block}figcaption{text-align:center;font-size:13px}ol{padding-left:22px;font-size:15px}footer{border-top:1px solid #b7c7c1;padding-top:8px}
+@media(max-width:550px){body{padding:18px 12px;font-size:14px}.grid{gap:7px}label,th:first-child{font-size:12px}td{padding:6px 3px}input{padding:6px 3px}label input{font-size:15px}nav button:last-child{margin-left:0}th:first-child{width:35%}}
+@media print{nav{display:none}body{padding:0;font-size:13px}input{border:0;padding:0}h2{margin-top:10px}figure,table,#summary{break-inside:avoid}#summary{background:white;color:black;border:1px solid}svg{max-height:180px}}
+</style>
+<header><b>个人决策练习　/　未来 24 个月</b><h1>哪种选择能让你从容换工作？</h1>
+<p>选择一组示例，再填入自己的数字。金额均为人民币元，按同一个人或家庭的口径填写。只在本页计算，刷新后恢复示例，可打印留存。</p></header>
+<nav><button id="home">载入租房与买房示例</button><button id="job">载入换城跳槽示例</button><button onclick="window.print()">打印 / 存为 PDF</button></nav>
+<form autocomplete="off" onsubmit="return false">
+<div class="grid"><label>起始可用现金<input id="cash" type="number" min="0" step="any"></label><label>停工月数（0～24）<input id="gap" type="number" min="0" max="24" step="1"></label><label>复工降薪（%）<input id="cut" type="number" min="0" max="100" step="any"></label></div>
+<table><thead><tr><th>可改方案名 →</th><td><input aria-label="方案甲名称" id="a" maxlength="16"></td><td><input aria-label="方案乙名称" id="b" maxlength="16"></td></tr></thead><tbody id="fields"></tbody></table>
+<p>受冲击收入从第 1 个月起暂停，随后按降薪比例恢复。稳定月收入全程保留，两项收入请勿重复填写。一次性支出包括首付、税费、装修、搬家等。住房月支出含租金或完整月供及维护费。其余月支出含日常生活、赡养、其他还款及年支出月均值。</p></form>
+<h2>现金够用多久？</h2><div id="summary" role="status"></div>
+<table><tbody id="result"></tbody></table>
+<figure><div id="chart"></div><figcaption id="legend"></figcaption></figure>
+<p>第 0 月已扣一次性支出。负数表示尚需筹措的钱。测算不含利息、投资回报、通胀、房屋净值和卖房所得，无法据此比较租买的最终财富。复工后月结余是假设恢复工作的单月值。</p>
+<h2>签约前，给自己留三条退路</h2><ol><li>把停工月数改为 0、降薪改为 0，核对正常结余。再把停工期拉长，找到首次缺钱的月份。</li><li>假如明年必须换工作，列出同城三家愿意招你、你也愿意去的单位。再算换城时可能损失的押金、搬迁费或卖房成本。</li><li>把家庭照护增加的开支计入月支出。如果配偶也可能停工，把两人收入一起移到受冲击收入，重新试算。</li></ol>
+<footer><small>所有预填金额和冲击幅度均为演示假设。两个按钮会覆盖输入，打印前请核对数字。</small></footer>
+<script>
+const el=id=>document.getElementById(id), sides=['a','b'], labels=['可能中断的税后月收入','稳定月收入（税后）','一次性支出','住房月支出','其余月支出'];
+el('fields').innerHTML=labels.map((s,i)=>'<tr><th>'+s+'</th>'+sides.map(k=>'<td><input id="'+k+i+'" type="number" min="0" step="any" aria-label="方案'+(k==='a'?'甲':'乙')+s+'"></td>').join('')+'</tr>').join('');
+const fmt=n=>Math.round(n).toLocaleString('zh-CN'),val=id=>Number(el(id).value);
+function loadExample(j){
+const vals=j?[120000,4,20,'留在本地','换城跳槽',12000,0,0,2500,4500,18000,0,15000,5500,5500]:[400000,6,30,'继续租房','买房自住',18000,0,0,4000,6000,18000,0,350000,8000,6000];
+['cash','gap','cut','a','b',...sides.flatMap(k=>labels.map((s,i)=>k+i))].forEach((k,i)=>el(k).value=vals[i]);update()}
+function update(){
+for(let id of ['result','summary','chart','legend'])el(id).replaceChildren();
+if([...document.querySelectorAll('input[type=number]')].some(i=>!i.value||!i.validity.valid)){el('summary').textContent='请补齐非负金额，停工期填 0～24 的整数，降薪填 0～100。';return}
+let g=val('gap'),data=sides.map((k,i)=>{
+let [w,o,c,h,l]=labels.map((s,j)=>val(k+j)),start=val('cash')-c,flow=o-h-l,after=flow+w*(1-val('cut')/100);
+let points=Array.from({length:25},(_,m)=>Math.round((start+Math.min(m,g)*flow+Math.max(0,m-g)*after)*100)/100);
+return {name:el(k).value.trim()||(i?'乙':'甲'),points,rows:[start,w+flow,flow,points[g],after,Math.min(...points),points[24]]}});
+for(let d of data){let first=d.points.findIndex(n=>n<0),line=document.createElement('div');
+line.textContent=d.name+'　'+(first<0?'24 个月内未出现现金缺口，最低余额 '+fmt(d.rows[5])+' 元。':(first===0?'支付一次性费用时':'第 '+first+' 个月')+'出现缺口，期内最多需补足 '+fmt(-d.rows[5])+' 元。')+(d.rows[4]<0?' 复工后每月仍缺 '+fmt(-d.rows[4])+' 元。':'');el('summary').append(line)}
+el('result').innerHTML=['扣款后起始现金','正常月结余','停工期间月结余','停工期末余额','复工后月结余','期间最低余额','第 24 月余额'].map((s,i)=>'<tr><th>'+s+'</th>'+data.map(d=>'<td><strong class="'+(d.rows[i]<0?'neg':'')+'">'+fmt(d.rows[i])+'</strong></td>').join('')+'</tr>').join('');
+let all=data.flatMap(d=>d.points),lo=Math.min(...all,0),hi=Math.max(...all,0),y=n=>18+(hi-n)/(hi-lo||1)*141,x=i=>76+19*i;
+let svg='<svg viewBox="0 0 550 202" role="img" aria-label="两年可用现金走势，阴影表示停工期"><rect x="76" y="12" width="'+g*19+'" height="155" fill="#f5eee2"/>';
+for(let v of new Set([hi,lo,0])){svg+='<path stroke="'+(v?'#d5ded9':'#718680')+'" stroke-dasharray="4 3" d="M76 '+y(v)+'H532"/>';if(!v||Math.abs(y(v)-y(0))>20)svg+='<text x="70" y="'+(y(v)+5)+'" font-size="15" text-anchor="end">'+(v===0?'0':Number((v/10000).toPrecision(3))+'万')+'</text>'}
+for(let i=0;i<=24;i+=6)svg+='<text x="'+x(i)+'" y="189" font-size="15" text-anchor="middle">'+i+'月</text>';
+data.forEach((d,i)=>{let color=i?'#a96713':'#12695a';svg+='<polyline fill="none" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+(i?'8 4':'none')+'" points="'+d.points.map((p,m)=>x(m)+','+y(p)).join(' ')+'"/>';let label=document.createElement('span');label.style.color=color;label.textContent=(i?'　┄ ':'━ ')+d.name;el('legend').append(label)});
+el('legend').append('　浅色区为停工期');el('chart').innerHTML=svg+'</svg>'}
+document.querySelector('form').oninput=update;el('home').onclick=()=>loadExample(false);el('job').onclick=()=>loadExample(true);loadExample(false)
+</script></html>

@@ -1,3 +1,4 @@
+import {workKinds,workKind} from './authored.js'
 import {collectionPage,poster} from './collection.js'
 import {site,storyFor} from './runtime.js'
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -21,7 +22,7 @@ export function remember(id) {
 }
 export const index=(num,name)=>'<div class="room-index"><span>0'+num+'</span>'+name+'</div>'
 function artwork(w,ctx){
-  return {title:w.title,href:'#'+w.id,kind:w.film?1:w.app&&!w.app.exhibition?3:2,src:w.poster||ctx.stills[w.id],duration:w.film?lengthOf(w.film):''}
+  return {title:w.title,href:'#'+w.id,kind:workKinds.indexOf(workKind(w))+1,src:w.poster||ctx.stills[w.id],duration:w.film?lengthOf(w.film):''}
 }
 export function gallery({icon}){
   return index(1,'暗房')+'<div id="selected-print" aria-live="polite"></div>'+
@@ -32,7 +33,7 @@ export function gallery({icon}){
 }
 export function collection(ctx){
   return collectionPage({icon:ctx.icon,noun:'作品',room:'暗房',back:'#works',listID:'prints',
-    filters:['影片','互动','软件'],items:site.works.map(w=>artwork(w,ctx))})
+    filters:workKinds,items:site.works.map(w=>artwork(w,ctx))})
 }
 export function study({icon}){
   const objects=deskObjects()
@@ -121,7 +122,7 @@ export function attachGallery(ctx){
     const details=film?'<span class="film-info">'+icon.movie+'短片<i></i>'+lengthOf(film)+'</span>':''
     q('#selected-print').innerHTML='<h1 id="title" tabindex="-1" class="'+(title.length>8?'long-name':'')+'">'+safe(title)+'</h1>'+
       '<p class="lead">'+safe(description)+'</p><div class="gallery-links"><a href="#'+id+'" class="cta">'+
-      (film?'进入放映室':app?.exhibition?'查看展览':app?'查看软件':'打开作品')+icon['arrow-up-right']+'</a>'+
+      (film?'进入放映室':app?.game?'查看游戏':app?.exhibition?'查看展览':app?'查看软件':'打开作品')+icon['arrow-up-right']+'</a>'+
       (note?'<a class="back" href="#'+note+'">'+icon['book-2']+(app?'读介绍':'延伸阅读')+'</a>':details)+'</div>'
     q('#reel-position').innerHTML='<b>'+pad(selection+1)+'</b> / '+pad(works.length)
     buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===selection-start)))

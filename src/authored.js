@@ -15,10 +15,17 @@ function artwork(seed){
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
 }
 export const plates=['butterfly','memory','moon','seedletter','tideletter']
+// Append new filters so the existing gallery filter IDs stay stable.
+export const workKinds=['影片','互动','软件','游戏']
+export function workKind({film,app}){
+ if(film)return '影片'
+ if(app?.game)return '游戏'
+ return !app||app.exhibition?'互动':'软件'
+}
 export function authored(entries){
   const applications=new Map(entries.filter(e=>e.type!=='post').map(e=>{
    const id='work/'+e.slug
-   return [id,{id,slug:e.slug,cover:e.cover||artwork(e.slug),title:name(e),description:e.description,url:e.url,exhibition:e.url===chronicle||e.url===modelTimeline,repo:e.repo,date:stamp(e),
+   return [id,{id,slug:e.slug,cover:e.cover||artwork(e.slug),title:name(e),description:e.description,url:e.url,game:e.category==='游戏',exhibition:e.url===chronicle||e.url===modelTimeline,repo:e.repo,date:stamp(e),
      introId:e.type==='both'?'post/'+e.slug:'',html:e.type==='work'?e.html:'',articles:[]}]
   }))
   const posts=entries.filter(e=>e.type!=='work').map(e=>{

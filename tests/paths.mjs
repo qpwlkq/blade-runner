@@ -50,9 +50,14 @@ async function run(width,height){
  await click('.cover-plate a')
  await click('.app-nav a[href="#collection"]')
  await click('[data-type="3"]')
- const software=works.filter(w=>w.app&&!w.app.exhibition).map(w=>'#'+w.id)
+ const software=works.filter(w=>w.app&&!w.app.exhibition&&!w.app.game).map(w=>'#'+w.id)
  assert.ok(software.includes('#work/shise'))
  assert.deepEqual(await p.locator('#prints a:visible').evaluateAll(links=>links.map(a=>a.hash)),software)
+ const games=works.filter(w=>w.app?.game).map(w=>'#'+w.id)
+ if(games.length){
+   await click('[data-type="4"]')
+   assert.deepEqual(await p.locator('#prints a:visible').evaluateAll(links=>links.map(a=>a.hash)),games)
+ }
  await p.close()
  console.log(width,'ok')
 }

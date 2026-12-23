@@ -33,3 +33,6 @@ tests/director-*/
 # The public AI timeline is built from src/chronicle, including in GitHub Actions.
 /public/apps/ai-chronicle/
 /public/apps/model-timeline/
+
+# The interactive planet is assembled into a single page from src/zaohai.
+/public/apps/zaohai/

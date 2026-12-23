@@ -10,6 +10,16 @@ assert.equal(labURL(hostedLab(calendar)),'./'+timeline+'#timeline')
 assert.equal(labURL(hostedLab(calendar),true),'../'+timeline+'#timeline')
 for(const suffix of ['#other','?target=abc','/explore'])assert.equal(hostedLab({...calendar,url:calendar.url+suffix}),undefined)
 assert.equal(hostedLab({...calendar,url:calendar.url.replace('qpwlkq.github.io','example.org')}),undefined)
+const planet='apps/zaohai/index.html'
+const sea={kind:'link',url:'https://qpwlkq.github.io/blade-runner/'+planet}
+assert.equal(labURL(hostedLab(sea)),'./'+planet)
+assert.equal(labURL(hostedLab(sea),true),'../'+planet)
+assert.equal(hostedLab(sea).downloads,true)
+assert.ok(!hostedLab({...calendar,downloads:true}).downloads)
+for(const item of [{...sea,kind:'html'},{...sea,url:sea.url+'#other'},{...sea,url:sea.url+'?open=1'},
+  {...sea,url:sea.url.replace('qpwlkq.github.io','example.org')}]){
+ assert.equal(hostedLab(item),undefined)
+}
 const app='apps/ai-chronicle/index.html'
 const local={kind:'link',url:'https://qpwlkq.github.io/blade-runner/'+app+'#metro'}
 assert.equal(labURL(hostedLab(local)),'./'+app+'#metro')

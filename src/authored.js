@@ -1,4 +1,4 @@
-import {chronicle,modelTimeline} from './hosted-labs.js'
+import {chronicle,modelTimeline,zaohai} from './hosted-labs.js'
 // The slug is stable. Each view has a different job and shares the same source.
 export const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const stamp=e=>e.date.replaceAll('-','.')
@@ -25,7 +25,7 @@ export function workKind({film,app}){
 export function authored(entries){
   const applications=new Map(entries.filter(e=>e.type!=='post').map(e=>{
    const id='work/'+e.slug
-   return [id,{id,slug:e.slug,cover:e.cover||artwork(e.slug),title:name(e),description:e.description,url:e.url,game:e.category==='游戏',exhibition:e.url===chronicle||e.url===modelTimeline,repo:e.repo,date:stamp(e),
+   return [id,{id,slug:e.slug,cover:e.cover||artwork(e.slug),title:name(e),description:e.description,url:e.url,game:e.category==='游戏',exhibition:e.url===chronicle||e.url===modelTimeline||e.url===zaohai,repo:e.repo,date:stamp(e),
      introId:e.type==='both'?'post/'+e.slug:'',html:e.type==='work'?e.html:'',articles:[]}]
   }))
   const posts=entries.filter(e=>e.type!=='work').map(e=>{

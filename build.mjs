@@ -7,6 +7,7 @@ import {build} from 'esbuild'
 import {plates as artwork,pictures} from './src/artwork.mjs'
 import {buildModelTimeline} from './src/model-timeline/build.mjs'
 import {buildChronicle} from './src/chronicle/build.mjs'
+import {buildZaohai} from './src/zaohai/build.mjs'
 import {directoryHTML,publicFeeds} from './scripts/directory.mjs'
 
 const plates=process.argv.includes('--plates')
@@ -70,5 +71,6 @@ if(!plates){
   const feeds=publicFeeds()
   await buildChronicle(feeds)
   await buildModelTimeline(feeds)
+  buildZaohai(feeds)
   fs.writeFileSync('public/directory.html',directoryHTML(feeds))
 }

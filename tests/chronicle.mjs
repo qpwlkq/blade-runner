@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {chronicle,modelTimeline,labURL} from '../src/hosted-labs.js'
+import {chronicle,modelTimeline,zaohai,labURL} from '../src/hosted-labs.js'
 
 // Follow the real target=_blank link, including the sandbox's popup permissions.
 // Use a context listener because noopener does not expose an opener in every engine.
@@ -22,8 +22,27 @@ export async function checkView(page,view){
  const iframe=page.locator('#lab-stage iframe')
  await iframe.waitFor()
  assert.equal(await iframe.getAttribute('src'),labURL(view))
- assert.equal(await iframe.getAttribute('sandbox'),'allow-scripts allow-popups allow-popups-to-escape-sandbox')
  const frame=iframe.contentFrame()
+ const sandbox='allow-scripts allow-popups allow-popups-to-escape-sandbox'
+ if(view.file===zaohai){
+   assert.equal(await iframe.getAttribute('sandbox'),sandbox+' allow-downloads')
+   const full=frame.locator('html.embedded #openFull')
+   await full.waitFor({timeout:30000})
+   const bounds=await iframe.boundingBox()
+   assert.ok(await frame.locator('#cosmos').evaluate((el,box)=>
+     el.width>1&&el.height>1&&Math.abs(el.clientWidth-box.width)<2&&Math.abs(el.clientHeight-box.height)<2,bounds))
+   // Input must stay local even though form submission is disabled.
+   await frame.locator('#openName').click()
+   await frame.locator('#word').fill('海')
+   await frame.locator('#raise').click()
+   await frame.locator('#gift').waitFor()
+   await open(page,full,async popup=>{
+     assert.equal(popup.url(),new URL(zaohai,page.url()).href)
+     assert.equal(await popup.locator('#state').textContent(),'null')
+   })
+   return
+ }
+ assert.equal(await iframe.getAttribute('sandbox'),sandbox)
  if(view.file===modelTimeline){
    await frame.locator('html.embedded [data-at="opus-47"].selected').waitFor()
    assert.ok(await frame.locator('html').evaluate(el=>el.scrollWidth<=innerWidth+1&&innerHeight>1))
@@ -64,6 +83,15 @@ export async function checkView(page,view){
 
 export async function checkExhibition(page,file=chronicle){
  await open(page,page.locator('.app-launch'),async popup=>{
+   if(file===zaohai){
+     assert.equal(popup.url(),new URL(zaohai,page.url()).href)
+     assert.equal(await popup.locator('#state').textContent(),'null')
+     await popup.locator('#openName').click()
+     await popup.locator('#word').fill('海')
+     await popup.locator('#word').press('Enter')
+     await popup.locator('#gift').waitFor()
+     return
+   }
    if(file===modelTimeline){
      await popup.locator('[data-at="opus-47"].selected').waitFor()
      assert.equal(popup.url(),new URL(modelTimeline+'#timeline/opus-47',page.url()).href)

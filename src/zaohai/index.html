@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050912">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="从第一滴雨到第一盏灯。用 46 秒看一颗星球诞生，亲手在海上写下群岛。">
+<title>造海 · 行星剧场</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='14' fill='%23385e99'/%3E%3Cellipse cx='20' cy='20' rx='20' ry='4' transform='rotate(-23 20 20)' fill='none' stroke='%23f9dcab' stroke-width='2'/%3E%3C/svg%3E">
+<meta property="og:title" content="造海 · 亮着的窗">
+<meta property="og:description" content="从第一滴雨，到第一盏灯。在海上写下一个名字，白天是群岛，入夜是灯火。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qpwlkq.github.io/blade-runner/apps/zaohai/index.html">
+<!--POSTER-->
+<style>/*CSS*/</style>
+</head>
+<body data-page="home" class="loading">
+<canvas id="cosmos" aria-label="可旋转、缩放和绘制的三维星球" tabindex="0"></canvas>
+<div class="veil"></div>
+<div id="boot" role="status"><span class="orbitIcon">{planet}</span><span id="bootText">正在铺开星空</span></div>
+<main class="hud" id="hud" hidden>
+<header class="top">
+  <button id="rise" hidden class="navbtn" aria-label="返回太空">{arrow-up} 返回太空</button>
+  <button id="home" aria-label="回到扉页" title="回到扉页">
+    <span class="orbitIcon">{planet}</span><span id="brand">行星剧场</span>
+  </button>
+  <nav aria-label="放映工具">
+    <button id="sound" class="navbtn sound" title="声音 (M)" aria-label="开启声音" aria-pressed="false"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="volumeText">声音关</span></button>
+    <button id="photo" class="navbtn" aria-label="留影与保存" title="留影与保存 (P)">{camera}<span>留影</span></button>
+    <span class="divider"></span>
+    <button id="hide" class="navbtn round" aria-label="沉浸模式，隐藏界面" title="沉浸模式 (H)">{maximize}</button>
+    <button id="help" class="navbtn round" aria-label="操作说明" title="操作说明 (?)">{help-circle}</button>
+  </nav>
+</header>
+<div class="deck">
+  <section id="story" class="scene">
+    <div id="titles">
+      <p id="phaseAge" class="overline" hidden></p>
+      <h1 id="heading">造海</h1>
+      <p id="prose" class="prose">从第一滴雨，到第一盏灯。<br>这颗星球走了四十六亿年。</p>
+    </div>
+    <div class="actionRow">
+      <button class="primary" id="play" aria-label="播放 46 秒的星球演化"><span id="playIcon">{player-play}</span><span id="playLabel">看它诞生</span><span class="length" id="length">00:46</span></button>
+    </div>
+    <div class="secondaryRow">
+      <button id="openName" class="linkbtn">{feather}<span>写字成岛</span></button>
+      <span class="divider"></span>
+      <button id="openSculpt" class="linkbtn">{mountain}<span>造山填海</span></button>
+    </div>
+  </section>
+  <section id="inscribe" class="scene" hidden>
+    <button class="linkbtn back" data-back>{chevron-left} 返回</button>
+    <h2>写字成岛</h2>
+    <p class="prose" id="nameProse">在海上写一个名字。<br>白天是群岛，入夜是灯火。</p>
+    <div id="write" role="group" aria-label="写字成岛">
+      <div class="nameBox"><input type="text" id="word" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" aria-label="名字或短句" placeholder="名字或短句"><span id="wordCount">0 / 6</span><button class="linkbtn" type="button" id="penOpen">{pencil}<span>手绘</span></button></div>
+      <div id="inkView" hidden>
+        <button id="resumeInk" type="button" aria-label="继续手绘"><canvas width="256" height="135" id="penSign"></canvas></button>
+        <button id="penText" class="linkbtn" type="button">{keyboard} 改用文字</button>
+      </div>
+      <div class="nameActions">
+        <button class="primary" type="button" id="raise">{feather}<span>升起群岛</span></button>
+        <button type="button" class="linkbtn" id="example">试试「你好」</button>
+        <button type="button" class="linkbtn" id="eraseWord" hidden>移去群岛</button>
+      </div>
+    </div>
+    <div class="nameResult" hidden>
+      <button class="linkbtn" id="find">{focus-2} 找到群岛</button>
+      <button class="linkbtn" id="nameMovie">{player-play} 放映</button>
+      <button class="linkbtn" id="gift">{mail} 写封星笺</button>
+    </div>
+  </section>
+  <section id="sculpt" class="scene" hidden>
+    <div class="backRow"><button class="linkbtn back" data-back>{chevron-left} 完成</button><div>
+      <button id="undo" class="round" aria-label="撤销" title="撤销 (⌘Z)" disabled>{arrow-back-up}</button>
+      <button id="redo" class="round" aria-label="重做" title="重做 (⇧⌘Z)" disabled>{arrow-forward-up}</button>
+    </div></div>
+    <h2>造山填海</h2>
+    <p class="prose" id="brushTip">在星球上涂抹，让山脉升起。</p>
+    <div id="tools" aria-label="画笔" role="group">
+      <button data-tool="turn">{rotate-3d}<span>转动</span></button>
+      <button data-tool="land" aria-pressed="true">{mountain}<span>造山</span></button>
+      <button data-tool="sea">{ripple}<span>开海</span></button>
+      <button data-tool="lamp">{bulb}<span>点灯</span></button>
+      <button data-tool="erase">{eraser}<span>擦除</span></button>
+    </div>
+    <div id="sliders">
+      <label><span>笔触</span><input type="range" id="size" aria-label="笔触大小" min="1" max="100" value="34"><output for="size"></output></label>
+      <label><span>海平面</span><input type="range" id="seaLevel" aria-label="海平面" min="-100" max="100" value="0"><output for="seaLevel"></output></label>
+      <label><span>云量</span><input type="range" id="cloud" aria-label="云量" min="0" max="100" value="50"><output for="cloud"></output></label>
+    </div>
+    <div class="minorRow"><button class="linkbtn" id="cycle">{dice-5} 换个世界</button><button class="linkbtn" id="reset">恢复初始</button></div>
+  </section>
+</div>
+<div class="viewTools" aria-label="视角与光线">
+  <span class="hint" id="hint">{mouse}<span>拖动旋转 · 滚轮缩放</span></span>
+  <button class="round" id="orient" title="恢复视角 (R)" aria-label="恢复视角">{zoom-reset}</button>
+  <button class="round" id="spin" aria-pressed="true" aria-label="暂停自转" title="暂停自转">{rotate-3d}</button>
+  <button class="dayCycle" id="descend" title="降落到第 46 亿年的海面。双击星球可以选位置" aria-label="降到海面">{chevrons-down}<span>降落</span></button>
+  <button class="dayCycle" id="light" aria-label="切换昼夜" title="切换昼夜 (D)">{moon-stars}<span>入夜</span></button>
+</div>
+<section class="waterUI" hidden>
+  <div class="waterTop"><span id="locationName">第 46 亿年</span><span id="coord"></span></div>
+  <div class="shoreTools">
+    <div class="localClock"><button id="dayPlay" class="round" aria-label="播放一天的光影变化" title="播放天色变化">{player-play}</button><span id="localTime">18:00</span></div>
+    <div class="waterActions">
+      <span class="waterHint">拖动环顾 · 轻点水面或天空</span>
+      <button class="round" id="look" aria-label="恢复海面视角" title="恢复海面视角">{focus-2}</button>
+      <button class="dayCycle" id="rain" aria-pressed="false">{cloud-rain}<span>落雨</span></button>
+    </div>
+  </div>
+  <div class="shoreTimeline">
+    <div class="time">
+      <div class="skyRule" id="sunRule">
+        <div class="ticks" aria-hidden="true"></div><div class="track"></div><div id="sunNeedle"></div>
+        <input type="range" aria-label="海面时刻" id="seaday" min="6" max="22" value="18" step="0.016666666666666666">
+      </div>
+      <div class="chapters">
+        <button data-hour="6">日出</button><button data-hour="10">上午</button><button data-hour="14">午后</button><button data-hour="18">日落</button><button data-hour="22">星夜</button>
+      </div>
+    </div>
+  </div>
+</section>
+<footer class="bottom">
+  <div class="age"><span id="ageNum">46.0</span><span id="ageUnit">亿年</span></div>
+  <div class="time">
+    <div id="rule">
+      <div class="ticks" aria-hidden="true"></div>
+      <div class="track"></div>
+      <div id="needle"></div>
+      <input type="range" aria-label="星球年龄，单位为亿年" id="timeline" min="0" max="46" value="46" step=".01">
+    </div>
+    <div class="chapters">
+      <button data-mark="0">熔火</button>
+      <button data-mark="11.5">初雨</button>
+      <button data-mark="23">沧海</button>
+      <button data-mark="34.5">新绿</button>
+      <button data-mark="46" aria-current="step">灯火</button>
+    </div>
+  </div>
+</footer>
+</main>
+<section id="theater" aria-label="造海短片" tabindex="-1" hidden>
+  <canvas id="movieTitles"></canvas>
+  <div class="movieTop">
+    <button id="closeMovie" class="linkbtn" title="返回 (Esc)">{chevron-left} 返回星球</button>
+    <button id="movieSound" class="linkbtn sound" title="声音 (M)" aria-pressed="false" aria-label="开启声音"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="soundLabel">声音关</span></button>
+  </div>
+  <div id="afterFilm" hidden>
+    <button id="makeIsle" class="outline">{feather}<span>写字成岛</span></button>
+    <button id="endLetter" class="outline">{mail} 写封星笺</button>
+  </div>
+  <div class="movieFoot">
+    <button class="round" id="moviePlay" aria-label="暂停" title="暂停 (空格)">{player-pause}</button>
+    <span id="timecode">00:00</span>
+    <input id="scrub" type="range" aria-label="放映进度" min="0" max="46" value="0" step=".01">
+    <span>00:46</span>
+    <button id="movieExport" class="linkbtn" title="保存配乐短片" aria-label="保存配乐短片" hidden>{download}<span>保存短片</span></button>
+  </div>
+</section>
+<button id="restore" class="ghost" hidden>{arrows-minimize} 退出沉浸</button>
+<div id="nib" hidden></div>
+<div role="status" id="toast" hidden></div>
+<dialog id="letter" aria-labelledby="letterTitle">
+  <div class="dialogHead"><h2 id="letterTitle">写封星笺</h2><button class="round close" aria-label="关闭">{x}</button></div>
+  <div class="letterArt">
+    <canvas width="1280" height="720" id="letterSky" aria-label="星笺预览"></canvas>
+    <span id="demoNote"></span>
+  </div>
+  <div class="personalLine"><input id="note" type="text" aria-label="星笺留言，最多十八个字" placeholder="留一句话，可不填" maxlength="90" autocomplete="off" spellcheck="false"><span id="noteCount">0 / 18</span></div>
+  <div class="tryLine"><button id="tryNote" class="linkbtn">试试「把这片海，送给此刻的你。」</button></div>
+  <p class="fine">留言会出现在星笺首页和短片片尾。星笺是一份独立网页，收信人可以转动这颗星球，也可以接着画。</p>
+  <div class="saveRow">
+    <button class="outline" id="watchLetter">{player-play} 预览片尾</button>
+    <button class="primary" id="saveLetter">{mail} 保存星笺</button>
+  </div>
+</dialog>
+<dialog id="drawing" aria-labelledby="drawTitle">
+  <div class="dialogHead"><h2 id="drawTitle">手绘成岛</h2><button class="round close" aria-label="关闭画板">{x}</button></div>
+  <p>写一个字，或画一幅画。入夜后，灯火会沿着笔迹亮起来。</p>
+  <div class="board">
+    <canvas id="paper" width="1536" height="810" aria-label="在此用手指或鼠标绘制群岛"></canvas>
+    <div id="emptyPaper">{pencil} 在这里落笔</div>
+  </div>
+  <div class="inkRow">
+    <div class="penSizes" role="group" aria-label="选择笔触">
+      <button data-pen="14" title="细笔" aria-label="细笔" aria-pressed="false"><i></i></button>
+      <button data-pen="24" title="中笔" aria-label="中笔" aria-pressed="true"><i></i></button>
+      <button data-pen="39" title="粗笔" aria-label="粗笔" aria-pressed="false"><i></i></button>
+    </div>
+    <div class="inkActions">
+      <button class="round" id="penUndo" aria-label="撤销这一笔" title="撤销">{arrow-back-up}</button>
+      <button class="round" id="penRedo" aria-label="重做这一笔" title="重做">{arrow-forward-up}</button>
+      <span class="divider"></span>
+      <button class="round" id="inkClear" aria-label="清空画板" title="清空画板">{trash}</button>
+    </div>
+  </div>
+  <div class="inkRow inkBottom">
+    <button id="whale" class="linkbtn">{fish} 试试小鲸鱼</button>
+    <button id="inkCommit" class="primary">{feather} 升起群岛</button>
+  </div>
+</dialog>
+<dialog id="develop" aria-labelledby="filmOutTitle">
+  <div class="dialogHead"><h2 id="filmOutTitle">保存短片</h2><span id="movieSize"></span></div>
+  <canvas id="proof" width="832" height="468" aria-label="短片预览"></canvas>
+  <progress id="exposed" min="0" max="100" value="0" aria-label="合成进度"></progress>
+  <p id="exportState" role="status"></p>
+  <div class="saveRow">
+    <button id="cancelMovie" class="outline">取消</button>
+    <button id="saveMovie" class="primary" hidden>{download} 下载 MP4</button>
+  </div>
+</dialog>
+<dialog id="guide">
+  <div class="dialogHead"><h2>行星剧场</h2><button class="round close" aria-label="关闭">{x}</button></div>
+  <p>《造海》是一颗虚构星球的故事。每一秒走过一亿年，五个时代和地貌变化都是艺术想象。</p>
+  <dl>
+    <dt>转动与缩放</dt><dd>拖动星球，滚动鼠标或双指捏合缩放。按 R 回到正面。</dd>
+    <dt>看一部短片</dt><dd>点「看它诞生」观看 46 秒短片。写字成岛后点「放映」，它会记得你的字。空格键暂停，左右键快进或回退，Esc 返回。</dd>
+    <dt>穿过时间</dt><dd>拖动下方的时间轴，或直接选一个时代。空格键播放或暂停，D 键切换昼夜。</dd>
+    <dt>留下笔迹</dt><dd>输入名字，或点「手绘」画出一片群岛。你也可以直接在星球上造山、开海、点灯。按住 Shift 拖动可以临时转动星球。</dd>
+    <dt>到海边去</dt><dd>点击「降落」会去第 46 亿年的海面。双击星球可选位置。拖动环顾四周，轻点海面泛起涟漪，夜里轻点天空划过流星。</dd>
+    <dt>带走星球</dt><dd>点「留影」保存高清图片或当前视角的独立网页。写字后或短片放完时，点「写封星笺」还能留下一句话。</dd>
+  </dl>
+  <p class="fine">本页离线运行。输入和绘制的内容仅留在当前页面，关闭前可用「保存星笺」保留。声音可随时用 M 键开关。支持本地视频编码的浏览器会在放映时显示下载按钮。</p>
+</dialog>
+<dialog id="postcard">
+  <div class="dialogHead"><h2>留影</h2><button class="round close" aria-label="关闭">{x}</button></div>
+  <div class="framed"><img id="print" alt="星球留影预览"></div>
+  <div class="formatRow">
+    <div class="formats" role="group" aria-label="照片比例">
+      <button data-format="wide" aria-pressed="true">横屏</button>
+      <button data-format="square">方形</button>
+      <button data-format="tall">竖屏</button>
+    </div>
+    <span class="dims" id="dims"></span>
+  </div>
+  <div class="saveRow">
+    <button class="primary" id="savePhoto">{download} 保存图片</button>
+    <button class="outline" id="saveWorld">{mail} 保存星笺</button>
+  </div>
+  <p class="fine">星笺是一份独立网页，保留这颗星球的文字、地貌和光线，打开就能转动和继续创作。<span id="attachedNote"></span></p>
+</dialog>
+<dialog id="confirmReset">
+  <div class="dialogHead"><h2>恢复初始星球？</h2><button class="round close" aria-label="关闭">{x}</button></div>
+  <p>这会清除当前所有笔迹和文字，恢复初始地形与光线。</p>
+  <div class="saveRow"><button class="outline close">取消</button><button class="primary" id="confirm">确认恢复</button></div>
+</dialog>
+<script id="state" type="application/json">null</script>
+<script>
+'use strict';
+/*ENGINE*/
+/*ICONS*/
+/*APP*/
+</script>
+</body>
+</html>

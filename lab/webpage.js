@@ -31,10 +31,13 @@ export function mount(host,{entry,icon,base=''}){
    // parent navigation or storage privileges. Citations can open a new tab.
    const frame=document.createElement('iframe')
    frame.title=entry.title
-   frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
+   // Only the listed planet app can save a photograph or an offline letter.
+   const downloads=local.downloads?' allow-downloads':''
+   frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox'+downloads)
    frame.setAttribute('referrerpolicy','no-referrer')
    frame.src=labURL(local,base==='')
    host.classList.replace('mode-link','mode-html')
+   host.classList.toggle('fit-stage',!!local.fitStage)
    host.replaceChildren(frame)
  }else if(entry.kind==='link'){
    description(entry.description||(entry.url?'前往独立页面体验这项实验。':'请先在写作台填写网址。'))

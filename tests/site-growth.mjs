@@ -24,7 +24,7 @@ const id=path.basename(root).toLowerCase()
 const later='2099-08-22'
 const mark='试写中不要发布'+id.slice(-6)
 const wide='INTERSTELLAR'.repeat(8)
-const bodyText='正文一\n\n## 实验记录\n\n'+('正文二\n\n'.repeat(14))+
+const bodyText='正文一，参见[延伸阅读](#journal)和注释。\n\n## 实验记录\n\n'+('正文二\n\n'.repeat(14))+
  '### **测试**与校对\n\n    ## 代码里的标题\n\n## 实验记录\n\n'+'结语\n\n'.repeat(15)
 const next={type:'both',title:wide,articleTitle:'关于 '+wide+' 的手记',date:later,body:bodyText,category:'NOTE'.repeat(9)}
 try{
@@ -114,6 +114,10 @@ try{
    await q('article.prose').waitFor()
    assert.equal(await q('#title').textContent(),next.articleTitle)
    await fit('文章')
+   const opening=q('article.prose p').first()
+   await opening.selectText()
+   assert.equal(await page.evaluate(()=>String(getSelection())),'正文一，参见延伸阅读和注释。','选中整段时应包含链接文字')
+   await page.evaluate(()=>getSelection().removeAllRanges())
    const entryURL=page.url()
    assert.equal(await q('#outline-toggle').isVisible(),true)
    await q('#outline-toggle').click()

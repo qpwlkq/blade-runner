@@ -2,7 +2,10 @@
 .prose h1,.prose h2,.prose h3,.prose h4{font:500 1.44em/1.46 var(--serif);margin:1.6em 0 .75em;color:var(--fg);letter-spacing:.045em}
 .prose h3,.prose h4{font-size:1.2em}
 .prose>:first-child{margin-top:0}
-.prose a:not(.cta,.continue){color:#ffaa75;text-decoration:underline;text-underline-offset:.27em;text-decoration-color:#ff935b88}
+.prose a:not(.cta,.continue){
+ color:#ffaa75;text-decoration:underline;text-underline-offset:.27em;text-decoration-color:#ff935b88;
+ -webkit-user-select:text;user-select:text
+}
 .prose strong{color:var(--fg)}
 .prose img{display:block;max-width:100%;height:auto;margin:1.8em auto}
 .prose pre,.prose code{font-family:var(--mono);font-size:.88em;background:#ffffff0c}
